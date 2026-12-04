@@ -11,4 +11,4 @@ Ansible-managed setup for macOS and Linux.
 Edit files in this repo, then apply. Files in `~` are overwritten on apply,
 so don't edit them directly.
 
-Roles: `shell`, `rex` (more coming: packages, zsh, git, neovim).
+Roles: `shell`, `rex`, `macos` (more coming: packages, zsh, git, neovim).

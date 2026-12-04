@@ -7,5 +7,5 @@
     {{ rex_cli | quote }} config check
     && {{ rex_cli | quote }} config reload
   when: rex_cli != ""
-  ignore_errors: true
+  ignore_errors: true  # noqa: ignore-errors
   changed_when: true

@@ -6,7 +6,8 @@
     mode: "0755"
 
 - name: Look for the rex CLI on PATH
-  ansible.builtin.shell: command -v rex
+  # `command -v` is a shell builtin, so this needs the shell module.
+  ansible.builtin.shell: command -v rex  # noqa: command-instead-of-shell
   register: rex_on_path
   changed_when: false
   failed_when: false
