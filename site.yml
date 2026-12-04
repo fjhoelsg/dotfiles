@@ -17,6 +17,8 @@
       tags: [shell]
     - role: ssh
       tags: [ssh]
+    - role: git
+      tags: [git]
     - role: rex
       tags: [rex]
     - role: macos
