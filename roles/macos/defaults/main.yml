@@ -1,0 +1,84 @@
+---
+# macOS settings applied with `defaults write`. Each item: domain, key,
+# type (bool, int, float, string) and value.
+macos_defaults:
+  # Keyboard and typing
+  - {domain: NSGlobalDomain, key: ApplePressAndHoldEnabled,
+     type: bool, value: false}
+  - {domain: NSGlobalDomain, key: KeyRepeat, type: int, value: 1}
+  - {domain: NSGlobalDomain, key: InitialKeyRepeat, type: int, value: 20}
+  - {domain: NSGlobalDomain, key: NSAutomaticSpellingCorrectionEnabled,
+     type: bool, value: false}
+  - {domain: NSGlobalDomain, key: NSAutomaticQuoteSubstitutionEnabled,
+     type: bool, value: false}
+  - {domain: NSGlobalDomain, key: NSAutomaticDashSubstitutionEnabled,
+     type: bool, value: false}
+  - {domain: NSGlobalDomain, key: NSAutomaticCapitalizationEnabled,
+     type: bool, value: false}
+  - {domain: NSGlobalDomain, key: NSAutomaticPeriodSubstitutionEnabled,
+     type: bool, value: false}
+
+  # Trackpad: physical click only, no tap to click
+  - {domain: com.apple.AppleMultitouchTrackpad, key: Clicking,
+     type: bool, value: false}
+  - {domain: com.apple.driver.AppleBluetoothMultitouch.trackpad,
+     key: Clicking, type: bool, value: false}
+  - {domain: NSGlobalDomain, key: com.apple.mouse.tapBehavior,
+     type: int, value: 0}
+
+  # Windows and dialogs
+  - {domain: NSGlobalDomain, key: NSWindowShouldDragOnGesture,
+     type: bool, value: true}
+  - {domain: NSGlobalDomain, key: NSDocumentSaveNewDocumentsToCloud,
+     type: bool, value: false}
+  - {domain: NSGlobalDomain, key: NSNavPanelExpandedStateForSaveMode,
+     type: bool, value: true}
+  - {domain: NSGlobalDomain, key: NSNavPanelExpandedStateForSaveMode2,
+     type: bool, value: true}
+  - {domain: NSGlobalDomain, key: PMPrintingExpandedStateForPrint,
+     type: bool, value: true}
+  - {domain: NSGlobalDomain, key: PMPrintingExpandedStateForPrint2,
+     type: bool, value: true}
+
+  # Finder
+  - {domain: NSGlobalDomain, key: AppleShowAllExtensions,
+     type: bool, value: true}
+  - {domain: com.apple.finder, key: FXEnableExtensionChangeWarning,
+     type: bool, value: false}
+  - {domain: com.apple.finder, key: FXDefaultSearchScope,
+     type: string, value: SCcf}
+  - {domain: com.apple.finder, key: FXPreferredViewStyle,
+     type: string, value: Nlsv}
+  - {domain: com.apple.finder, key: NewWindowTarget,
+     type: string, value: PfLo}
+  - {domain: com.apple.finder, key: NewWindowTargetPath,
+     type: string, value: "file://{{ ansible_facts.env.HOME }}/"}
+  - {domain: com.apple.finder, key: WarnOnEmptyTrash,
+     type: bool, value: false}
+  - {domain: com.apple.finder, key: ShowStatusBar, type: bool, value: true}
+  - {domain: com.apple.finder, key: _FXShowPosixPathInTitle,
+     type: bool, value: true}
+  - {domain: com.apple.desktopservices, key: DSDontWriteUSBStores,
+     type: bool, value: true}
+  - {domain: com.apple.desktopservices, key: DSDontWriteNetworkStores,
+     type: bool, value: true}
+
+  # Dock and Spaces
+  - {domain: com.apple.dock, key: minimize-to-application,
+     type: bool, value: true}
+  - {domain: com.apple.dock, key: autohide, type: bool, value: true}
+  - {domain: com.apple.dock, key: autohide-delay, type: float, value: 0}
+  - {domain: com.apple.dock, key: mru-spaces, type: bool, value: false}
+
+  # Screenshots (still saved to the Desktop, the default)
+  - {domain: com.apple.screencapture, key: disable-shadow,
+     type: bool, value: true}
+
+  # Other apps
+  - {domain: com.apple.TimeMachine, key: DoNotOfferNewDisksForBackup,
+     type: bool, value: true}
+  - {domain: com.apple.TextEdit, key: RichText, type: int, value: 0}
+  - {domain: com.apple.TextEdit, key: PlainTextEncoding,
+     type: int, value: 4}
+  - {domain: com.apple.TextEdit, key: PlainTextEncodingForWrite,
+     type: int, value: 4}

@@ -1,0 +1,37 @@
+---
+# Settings that need sudo. Off by default so nothing changes on a
+# managed (work) laptop unless you say yes.
+- name: Ask before applying settings that need sudo
+  ansible.builtin.pause:
+    prompt: "Turn on the firewall (needs sudo)? [y/N]"
+  register: macos_sudo_answer
+
+- name: Ask for the sudo password
+  ansible.builtin.pause:
+    prompt: "sudo password"
+    echo: false
+  register: macos_sudo_password
+  when: macos_sudo_answer.user_input | lower in ['y', 'yes']
+
+- name: Use that password for sudo
+  ansible.builtin.set_fact:
+    ansible_become_password: "{{ macos_sudo_password.user_input }}"
+  no_log: true
+  when: macos_sudo_password is not skipped
+
+- name: Check the firewall state
+  ansible.builtin.command: >-
+    /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
+  register: macos_firewall
+  changed_when: false
+  check_mode: false
+  when: macos_sudo_password is not skipped
+
+- name: Turn on the firewall
+  ansible.builtin.command: >-
+    /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
+  become: true
+  changed_when: true
+  when:
+    - macos_sudo_password is not skipped
+    - "'enabled' not in macos_firewall.stdout"

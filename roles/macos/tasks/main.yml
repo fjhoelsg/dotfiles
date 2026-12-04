@@ -1,0 +1,36 @@
+---
+- name: Apply macOS defaults
+  community.general.osx_defaults:
+    domain: "{{ item.domain }}"
+    key: "{{ item.key }}"
+    type: "{{ item.type }}"
+    value: "{{ item.value }}"
+  loop: "{{ macos_defaults }}"
+  loop_control:
+    label: "{{ item.domain }} {{ item.key }}"
+  notify: Restart Dock, Finder and SystemUIServer
+
+- name: Check whether ~/Library is hidden
+  ansible.builtin.command: ls -lOd "{{ ansible_facts.env.HOME }}/Library"
+  register: macos_library_flags
+  changed_when: false
+  check_mode: false
+
+- name: Show ~/Library in Finder
+  ansible.builtin.command:
+    argv: [chflags, nohidden, "{{ ansible_facts.env.HOME }}/Library"]
+  changed_when: true
+  when: "'hidden' in macos_library_flags.stdout"
+
+- name: Settings that need sudo
+  ansible.builtin.import_tasks: sudo.yml
+  tags: [macos-sudo]
+
+- name: Remind about settings done by hand
+  ansible.builtin.debug:
+    msg:
+      - Key repeat changes need a log out and back in.
+      - "Caps Lock to Esc: System Settings > Keyboard > Keyboard"
+      - "  Shortcuts > Modifier Keys (once per keyboard)."
+      - "Lock screen right away: System Settings > Lock Screen >"
+      - "  Require password after screen saver begins > Immediately."
