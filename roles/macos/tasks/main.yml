@@ -59,7 +59,5 @@
       - Key repeat changes need a log out and back in.
       - "Caps Lock to Esc: System Settings > Keyboard > Keyboard"
       - "  Shortcuts > Modifier Keys (once per keyboard)."
-      - "Downloads sorted by date added: open it, Cmd+J, Sort By: Date"
-      - "  Added, tick Always open in list view."
       - "Lock screen right away: System Settings > Lock Screen >"
       - "  Require password after screen saver begins > Immediately."
