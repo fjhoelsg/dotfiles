@@ -21,7 +21,7 @@ Each role has a tag with the same name, used with `--tags` and
 - `cleanup`: runs after every apply; lists old files the roles moved
   aside (`*.bak-<timestamp>` in `~` and `~/.config`) and asks whether to
   delete them
-- `git`: git config, global ignore and attributes, commit signing
+- `git`: git config, global ignore and attributes
 - `macos`: macOS system settings (macOS only). The firewall step asks
   before using sudo; its tag is `macos-sudo`.
 - `mise`: installs mise (its own installer, for `self-update`), its
@@ -41,5 +41,5 @@ Coming: neovim.
 
 - [Rex](https://www.superlogical.com/rex): terminal, not installable
   with Homebrew. The rex role sets its font (`rex_font`).
-- 1Password is optional: SSH and commit signing fall back to plain
-  SSH keys without it.
+- SSH keys: not managed here. The SSH config uses the 1Password agent
+  when it's running, otherwise your keys in `~/.ssh`.

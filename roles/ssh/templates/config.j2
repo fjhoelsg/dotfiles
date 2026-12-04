@@ -9,9 +9,6 @@ HashKnownHosts yes
 # Use the 1Password agent only when 1Password is running.
 Match exec "test -S ~/'{{ ssh_1password_socket }}'"
   IdentityAgent "~/{{ ssh_1password_socket }}"
-  IdentityFile ~/.ssh/{{ ssh_key }}.pub
 
 Host *
   PreferredAuthentications publickey
-  IdentitiesOnly yes
-  IdentityFile ~/.ssh/{{ ssh_key }}

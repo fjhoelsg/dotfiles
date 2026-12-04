@@ -13,13 +13,3 @@
     src: config.j2
     dest: "{{ ansible_facts.env.HOME }}/.ssh/config"
     mode: "0600"
-
-- name: Check for the public key
-  ansible.builtin.stat:
-    path: "{{ ansible_facts.env.HOME }}/.ssh/{{ ssh_key }}.pub"
-  register: ssh_public_key
-
-- name: Remind to add the SSH key
-  ansible.builtin.debug:
-    msg: "No ~/.ssh/{{ ssh_key }}.pub on this machine."
-  when: not ssh_public_key.stat.exists
