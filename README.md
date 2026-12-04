@@ -25,7 +25,7 @@ Each role has a tag with the same name, used with `--tags` and
 - `macos`: macOS system settings (macOS only). The firewall step asks
   before using sudo; its tag is `macos-sudo`.
 - `mise`: installs mise (its own installer, for `self-update`), its
-  global config and global tools (latest Python)
+  global config and global tools (latest kubectl, oc, Python, Terraform)
 - `rex`: Rex terminal config
 - `shell`: `~/.hushlogin`
 - `ssh`: SSH config, 1Password agent when running
