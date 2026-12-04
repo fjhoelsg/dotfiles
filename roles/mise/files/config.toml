@@ -2,9 +2,13 @@
 # `mise use -g`: the next apply overwrites changes made here.
 
 [settings]
-idiomatic_version_file_enable_tools = ["node", "python"]
+idiomatic_version_file_enable_tools = ["node", "python", "terraform"]
 
 [tools]
-# Projects pin their own versions (.python-version); this is the
-# fallback everywhere else, kept current by `brew upgrade` (.zshrc).
+# Projects pin their own versions (mise.toml, .python-version,
+# .terraform-version); these are the fallback everywhere else, kept
+# current by `brew upgrade` (.zshrc).
+kubectl = "latest"
+oc = "latest"
 python = "latest"
+terraform = "latest"
