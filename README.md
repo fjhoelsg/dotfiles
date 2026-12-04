@@ -26,3 +26,11 @@ Each role has a tag with the same name, used with `--tags` and
 - `ssh`: SSH config, 1Password agent when running
 
 Coming: packages, zsh, neovim.
+
+## Apps not installed here
+
+Used by these dotfiles if present, but installed by hand.
+
+- 1Password: SSH agent and commit signing (optional, falls back to
+  plain SSH keys)
+- [Rex](https://www.superlogical.com/rex): terminal
