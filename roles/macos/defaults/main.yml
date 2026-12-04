@@ -1,12 +1,16 @@
 ---
+# Key repeat, set separately: the stored type varies (int or float)
+# between Macs, which osx_defaults won't overwrite.
+macos_key_repeat:
+  KeyRepeat: 1
+  InitialKeyRepeat: 20
+
 # macOS settings applied with `defaults write`. Each item: domain, key,
 # type (bool, int, float, string) and value.
 macos_defaults:
   # Keyboard and typing
   - {domain: NSGlobalDomain, key: ApplePressAndHoldEnabled,
      type: bool, value: false}
-  - {domain: NSGlobalDomain, key: KeyRepeat, type: int, value: 1}
-  - {domain: NSGlobalDomain, key: InitialKeyRepeat, type: int, value: 20}
   - {domain: NSGlobalDomain, key: NSAutomaticSpellingCorrectionEnabled,
      type: bool, value: false}
   - {domain: NSGlobalDomain, key: NSAutomaticQuoteSubstitutionEnabled,
