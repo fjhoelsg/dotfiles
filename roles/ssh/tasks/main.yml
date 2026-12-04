@@ -1,0 +1,29 @@
+---
+- name: Create ~/.ssh and ~/.ssh/config.d
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - "{{ ansible_facts.env.HOME }}/.ssh"
+    - "{{ ansible_facts.env.HOME }}/.ssh/config.d"
+
+- name: Install ~/.ssh/config
+  ansible.builtin.template:
+    src: config.j2
+    dest: "{{ ansible_facts.env.HOME }}/.ssh/config"
+    mode: "0600"
+
+- name: Check for the public key
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.env.HOME }}/.ssh/id_ed25519.pub"
+  register: ssh_public_key
+
+- name: Remind to add the SSH key
+  ansible.builtin.debug:
+    msg:
+      - "No ~/.ssh/id_ed25519.pub on this machine."
+      - "With 1Password: open the SSH key item and save its public key"
+      - "  to that path."
+      - "Without 1Password: ssh-keygen -t ed25519"
+  when: not ssh_public_key.stat.exists
