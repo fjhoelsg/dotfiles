@@ -10,6 +10,32 @@
     label: "{{ item.domain }} {{ item.key }}"
   notify: Restart Dock, Finder and SystemUIServer
 
+- name: Read current key repeat settings
+  ansible.builtin.command:
+    argv: [defaults, read, NSGlobalDomain, "{{ item.key }}"]
+  loop: "{{ macos_key_repeat | dict2items }}"
+  register: macos_key_repeat_current
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Set key repeat (needs a log out to take effect)
+  ansible.builtin.command:
+    argv:
+      - defaults
+      - write
+      - NSGlobalDomain
+      - "{{ item.item.key }}"
+      - -int
+      - "{{ item.item.value }}"
+  loop: "{{ macos_key_repeat_current.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when: >-
+    item.rc != 0
+    or (item.stdout | float) != (item.item.value | float)
+  changed_when: true
+
 - name: Check whether ~/Library is hidden
   ansible.builtin.command: ls -lOd "{{ ansible_facts.env.HOME }}/Library"
   register: macos_library_flags
@@ -32,5 +58,7 @@
       - Key repeat changes need a log out and back in.
       - "Caps Lock to Esc: System Settings > Keyboard > Keyboard"
       - "  Shortcuts > Modifier Keys (once per keyboard)."
+      - "Downloads sorted by date added: open it, Cmd+J, Sort By: Date"
+      - "  Added, tick Always open in list view."
       - "Lock screen right away: System Settings > Lock Screen >"
       - "  Require password after screen saver begins > Immediately."
