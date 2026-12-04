@@ -20,7 +20,9 @@
 
 - name: Remind to install Rex
   ansible.builtin.debug:
-    msg: "Rex isn't installed yet. Download it from https://www.superlogical.com/rex/download (no Homebrew cask)."
+    msg: >-
+      Rex isn't installed yet. Download it from
+      https://www.superlogical.com/rex/download (no Homebrew cask).
   when:
     - ansible_facts.os_family == "Darwin"
     - not rex_app.stat.exists

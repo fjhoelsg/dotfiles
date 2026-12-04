@@ -8,7 +8,9 @@
 
   vars:
     # Respect XDG_CONFIG_HOME if set, otherwise ~/.config
-    config_home: "{{ lookup('env', 'XDG_CONFIG_HOME') | default(ansible_env.HOME ~ '/.config', true) }}"
+    config_home: >-
+      {{ lookup('env', 'XDG_CONFIG_HOME')
+         | default(ansible_env.HOME ~ '/.config', true) }}
 
   roles:
     - role: rex
