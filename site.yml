@@ -26,3 +26,5 @@
     - role: macos
       tags: [macos]
       when: ansible_facts.os_family == "Darwin"
+    - role: cleanup
+      tags: [always]

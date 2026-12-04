@@ -1,0 +1,30 @@
+---
+# Runs after every apply (tag: always). Lists backups left by the
+# roles and offers to delete them.
+- name: Find backups of old files
+  ansible.builtin.find:
+    paths: "{{ ansible_facts.env.HOME }}"
+    patterns: "*.bak-*"
+    hidden: true
+    file_type: any
+  register: cleanup_backups
+
+- name: Ask whether to delete the backups
+  ansible.builtin.pause:
+    prompt: |-
+      Backups of old files no longer used:
+      {% for f in cleanup_backups.files | map(attribute='path') | sort %}
+        {{ f }}
+      {% endfor %}
+      Delete them? [y/N]
+  register: cleanup_answer
+  when: cleanup_backups.matched > 0
+
+- name: Delete the backups
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ cleanup_backups.files | map(attribute='path') | sort }}"
+  when:
+    - cleanup_backups.matched > 0
+    - cleanup_answer.user_input | default('') | lower in ['y', 'yes']

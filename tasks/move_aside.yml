@@ -1,0 +1,22 @@
+---
+# Rename files the new setup no longer reads to <file>.bak-<timestamp>,
+# so they can't interfere. The cleanup role lists them at the end.
+# Input: move_aside_files, a list of paths.
+- name: Look for old files to move aside
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ move_aside_files }}"
+  register: move_aside_found
+
+- name: Move old files aside
+  ansible.builtin.command:
+    argv:
+      - mv
+      - "{{ item.stat.path }}"
+      - >-
+        {{ item.stat.path }}.bak-{{
+        ansible_facts.date_time.iso8601_basic_short }}
+  loop: "{{ move_aside_found.results | selectattr('stat.exists') }}"
+  loop_control:
+    label: "{{ item.stat.path }}"
+  changed_when: true

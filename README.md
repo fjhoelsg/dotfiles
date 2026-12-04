@@ -18,6 +18,8 @@ so don't edit them directly.
 Each role has a tag with the same name, used with `--tags` and
 `--skip-tags`.
 
+- `cleanup`: runs after every apply; lists old files the roles moved
+  aside (`*.bak-<timestamp>` in `~`) and asks whether to delete them
 - `git`: git config, global ignore and attributes, commit signing
 - `macos`: macOS system settings (macOS only). The firewall step asks
   before using sudo; its tag is `macos-sudo`.

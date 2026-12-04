@@ -153,25 +153,35 @@ export LESS_TERMCAP_us=$'\E[01;36m'
 # Tools (each only when installed)
 #---------------------------------------------------------------------
 
+# `brew upgrade` also updates everything Homebrew doesn't manage.
+# Add new update steps here.
+if (( $+commands[brew] )); then
+  brew() {
+    command brew "$@"
+    local brew_status=$?
+    [[ "$1" == "upgrade" ]] || return "${brew_status}"
+
+    if (( $+commands[mise] )); then
+      # A Homebrew-installed mise is already updated by brew itself
+      if [[ "${commands[mise]}" != "${HOMEBREW_PREFIX:-/opt/homebrew}"/* ]]
+      then
+        print "\nUpdating mise..."
+        mise self-update -y
+      fi
+      print "\nUpgrading global mise tools..."
+      mise upgrade --global
+      print "\nPruning unused mise tools..."
+      mise prune --yes
+    fi
+
+    return "${brew_status}"
+  }
+fi
+
 # mise
 if (( $+commands[mise] )); then
   export MISE_ACTIVATE_AGGRESSIVE=1
   _cached_init mise mise activate zsh
-
-  # Keep mise and its tools up to date along with Homebrew
-  if (( $+commands[brew] )); then
-    brew() {
-      command brew "$@"
-      if [[ "$1" == "upgrade" ]]; then
-        print "\nUpdating mise..."
-        mise self-update -y
-        print "\nUpgrading global mise tools..."
-        mise upgrade --global
-        print "\nPruning unused mise tools..."
-        mise prune --yes
-      fi
-    }
-  fi
 fi
 
 # fzf: fuzzy history search on Ctrl+R and on / in normal mode

@@ -41,22 +41,15 @@
     fail_msg: No git email given and no default available.
     quiet: true
 
-- name: Check for an old ~/.gitconfig
-  ansible.builtin.stat:
-    path: "{{ ansible_facts.env.HOME }}/.gitconfig"
-  register: git_old_config
-
-# ~/.gitconfig takes precedence over ~/.config/git/config, so move it.
-- name: Move the old ~/.gitconfig out of the way
-  ansible.builtin.command:
-    argv:
-      - mv
+# ~/.gitconfig takes precedence over ~/.config/git/config; the other
+# two were only used through it.
+- name: Move old git files aside
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/move_aside.yml"
+  vars:
+    move_aside_files:
       - "{{ ansible_facts.env.HOME }}/.gitconfig"
-      - >-
-        {{ ansible_facts.env.HOME }}/.gitconfig.bak-{{
-        ansible_facts.date_time.iso8601_basic_short }}
-  when: git_old_config.stat.exists
-  changed_when: true
+      - "{{ ansible_facts.env.HOME }}/.gitignore"
+      - "{{ ansible_facts.env.HOME }}/.gitattributes"
 
 - name: Check for the signing key and 1Password's signer
   ansible.builtin.stat:
@@ -98,11 +91,6 @@
     dest: "{{ config_home }}/git/allowed_signers"
     mode: "0644"
   when: git_signing
-
-- name: Say what happened to the old ~/.gitconfig
-  ansible.builtin.debug:
-    msg: "Moved ~/.gitconfig to ~/.gitconfig.bak-* (it overrides the new one)."
-  when: git_old_config.stat.exists
 
 - name: Remind that commits aren't signed
   ansible.builtin.debug:

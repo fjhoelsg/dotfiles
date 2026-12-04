@@ -36,3 +36,16 @@
     force: false
     mode: "0600"
   when: zsh_old_history.stat.exists
+
+# With ZDOTDIR set, zsh no longer reads these.
+- name: Move old zsh files aside
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/move_aside.yml"
+  vars:
+    move_aside_files:
+      - "{{ ansible_facts.env.HOME }}/.zshrc"
+      - "{{ ansible_facts.env.HOME }}/.zprofile"
+      - "{{ ansible_facts.env.HOME }}/.zlogin"
+      - "{{ ansible_facts.env.HOME }}/.zlogout"
+      - "{{ ansible_facts.env.HOME }}/.zhistory"
+      - "{{ ansible_facts.env.HOME }}/.zcompdump"
+      - "{{ ansible_facts.env.HOME }}/.zsh"
