@@ -16,14 +16,10 @@
 
 - name: Check for the public key
   ansible.builtin.stat:
-    path: "{{ ansible_facts.env.HOME }}/.ssh/id_ed25519.pub"
+    path: "{{ ansible_facts.env.HOME }}/.ssh/{{ ssh_key }}.pub"
   register: ssh_public_key
 
 - name: Remind to add the SSH key
   ansible.builtin.debug:
-    msg:
-      - "No ~/.ssh/id_ed25519.pub on this machine."
-      - "With 1Password: open the SSH key item and save its public key"
-      - "  to that path."
-      - "Without 1Password: ssh-keygen -t ed25519"
+    msg: "No ~/.ssh/{{ ssh_key }}.pub on this machine."
   when: not ssh_public_key.stat.exists
