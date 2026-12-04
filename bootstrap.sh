@@ -5,35 +5,24 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+if [ "$(uname -s)" != Darwin ]; then
+  echo "Only macOS is supported for now." >&2
+  exit 1
+fi
+
 install_ansible() {
-  case "$(uname -s)" in
-    Darwin)
-      if ! command -v brew >/dev/null 2>&1; then
-        echo "==> Installing Homebrew"
-        brew_url="https://raw.githubusercontent.com/Homebrew/install/HEAD"
-        /bin/bash -c "$(curl -fsSL "$brew_url/install.sh")"
-        # Make brew available in this shell (Apple Silicon or Intel path)
-        if [ -x /opt/homebrew/bin/brew ]; then
-          eval "$(/opt/homebrew/bin/brew shellenv)"
-        else
-          eval "$(/usr/local/bin/brew shellenv)"
-        fi
-      fi
-      brew install ansible
-      ;;
-    Linux)
-      if command -v pacman >/dev/null 2>&1; then
-        sudo pacman -S --needed --noconfirm ansible
-      else
-        echo "Only Arch-based Linux is supported for now." >&2
-        exit 1
-      fi
-      ;;
-    *)
-      echo "Unsupported OS: $(uname -s)" >&2
-      exit 1
-      ;;
-  esac
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "==> Installing Homebrew"
+    brew_url="https://raw.githubusercontent.com/Homebrew/install/HEAD"
+    /bin/bash -c "$(curl -fsSL "$brew_url/install.sh")"
+    # Make brew available in this shell (Apple Silicon or Intel path)
+    if [ -x /opt/homebrew/bin/brew ]; then
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    else
+      eval "$(/usr/local/bin/brew shellenv)"
+    fi
+  fi
+  brew install ansible
 }
 
 if ! command -v ansible-playbook >/dev/null 2>&1; then

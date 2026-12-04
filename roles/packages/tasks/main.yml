@@ -1,8 +1,45 @@
 ---
-- name: Install macOS packages
-  ansible.builtin.import_tasks: macos.yml
-  when: ansible_facts.os_family == "Darwin"
+- name: Install Homebrew formulae
+  community.general.homebrew:
+    name: "{{ packages_brew }}"
+    state: present
 
-- name: Install Arch packages
-  ansible.builtin.import_tasks: arch.yml
-  when: ansible_facts.os_family == "Archlinux"
+# Casks are apps, which IT may already manage on a work laptop, so ask
+# first, and only when something is missing.
+- name: List installed casks
+  ansible.builtin.command: brew list --cask --full-name -1
+  register: packages_casks_installed
+  changed_when: false
+  check_mode: false
+
+- name: Work out which casks are missing
+  ansible.builtin.set_fact:
+    packages_casks_missing: >-
+      {{ packages_brew_casks
+         | reject('in', packages_casks_installed.stdout_lines)
+         | list }}
+
+- name: Ask before installing apps
+  ansible.builtin.pause:
+    prompt: >-
+      Install these apps with Homebrew:
+      {{ packages_casks_missing | join(', ') }}? [y/N]
+  register: packages_casks_answer
+  when: packages_casks_missing | length > 0
+
+- name: Add Homebrew taps
+  community.general.homebrew_tap:
+    name: "{{ packages_brew_taps }}"
+  when:
+    - packages_casks_missing | length > 0
+    - packages_casks_answer.user_input | default('') | lower in ['y', 'yes']
+
+# --adopt takes over apps that were installed by hand.
+- name: Install apps
+  community.general.homebrew_cask:
+    name: "{{ packages_casks_missing }}"
+    state: present
+    install_options: adopt
+  when:
+    - packages_casks_missing | length > 0
+    - packages_casks_answer.user_input | default('') | lower in ['y', 'yes']

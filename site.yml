@@ -12,6 +12,14 @@
       {{ lookup('env', 'XDG_CONFIG_HOME')
          | default(ansible_facts.env.HOME ~ '/.config', true) }}
 
+  pre_tasks:
+    - name: Check this is macOS
+      ansible.builtin.assert:
+        that: ansible_facts.os_family == "Darwin"
+        fail_msg: Only macOS is supported for now.
+        quiet: true
+      tags: [always]
+
   roles:
     - role: packages
       tags: [packages]
@@ -29,6 +37,5 @@
       tags: [zsh]
     - role: macos
       tags: [macos]
-      when: ansible_facts.os_family == "Darwin"
     - role: cleanup
       tags: [always]
