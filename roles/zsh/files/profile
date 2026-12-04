@@ -40,13 +40,15 @@ if [ -d "${HOME}/.rd/bin" ]; then
   PATH="${PATH}:${HOME}/.rd/bin"
 fi
 
+PATH="${HOME}/.local/bin:${PATH}"
+
 # mise shims, so tools are found outside interactive shells (editors,
 # GUI apps). Interactive zsh uses `mise activate` on top of this.
 if command -v mise >/dev/null 2>&1; then
   PATH="${XDG_DATA_HOME:-${HOME}/.local/share}/mise/shims:${PATH}"
 fi
 
-export PATH="${HOME}/.local/bin:${PATH}"
+export PATH
 
 # Environment
 export LANG=en_US.UTF-8

@@ -1,0 +1,31 @@
+---
+# Installed with mise's own script (not a package manager) so that
+# `mise self-update` works; the brew() hook in .zshrc runs it.
+- name: Look for mise
+  ansible.builtin.shell: command -v mise  # noqa: command-instead-of-shell
+  register: mise_found
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install mise
+  ansible.builtin.shell: >-
+    set -o pipefail && curl -fsSL https://mise.run | sh
+  args:
+    executable: /bin/bash
+    creates: "{{ ansible_facts.env.HOME }}/.local/bin/mise"
+  when: mise_found.rc != 0
+
+# A separate file in conf.d, so `mise use -g` can keep writing
+# config.toml without this playbook overwriting it.
+- name: Create mise config directory
+  ansible.builtin.file:
+    path: "{{ config_home }}/mise/conf.d"
+    state: directory
+    mode: "0755"
+
+- name: Install mise settings
+  ansible.builtin.copy:
+    src: dotfiles.toml
+    dest: "{{ config_home }}/mise/conf.d/dotfiles.toml"
+    mode: "0644"

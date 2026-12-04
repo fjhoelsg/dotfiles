@@ -23,6 +23,8 @@ Each role has a tag with the same name, used with `--tags` and
 - `git`: git config, global ignore and attributes, commit signing
 - `macos`: macOS system settings (macOS only). The firewall step asks
   before using sudo; its tag is `macos-sudo`.
+- `mise`: installs mise (its own installer, for `self-update`) and its
+  settings
 - `rex`: Rex terminal config
 - `shell`: `~/.hushlogin`
 - `ssh`: SSH config, 1Password agent when running

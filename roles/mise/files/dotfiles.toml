@@ -1,0 +1,4 @@
+# Settings from the dotfiles repo. Global tools added with
+# `mise use -g` go to ~/.config/mise/config.toml instead.
+[settings]
+idiomatic_version_file_enable_tools = ["node", "python"]
