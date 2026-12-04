@@ -1,0 +1,197 @@
+#!/usr/bin/env zsh
+
+ZSH_CACHE_DIR="${XDG_CACHE_HOME:-${HOME}/.cache}/zsh"
+ZSH_STATE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}/zsh"
+[[ -d "${ZSH_CACHE_DIR}" ]] || mkdir -p "${ZSH_CACHE_DIR}"
+[[ -d "${ZSH_STATE_DIR}" ]] || mkdir -p "${ZSH_STATE_DIR}"
+
+# Source a tool's init script, cached in a file and regenerated only
+# when the tool's binary changes. Saves a process spawn per tool.
+# Usage: _cached_init <name> <command...>
+_cached_init() {
+  local name="$1"; shift
+  local bin="${commands[$1]}"
+  [[ -n "${bin}" ]] || return 1
+  local cache="${ZSH_CACHE_DIR}/init-${name}.zsh"
+  if [[ ! -s "${cache}" || "${bin}" -nt "${cache}" ]]; then
+    "$@" >| "${cache}"
+  fi
+  source "${cache}"
+}
+
+#---------------------------------------------------------------------
+# Options
+#---------------------------------------------------------------------
+
+setopt AUTOCD
+setopt COMBINING_CHARS
+setopt CORRECT
+setopt EXTENDED_GLOB
+setopt INTERACTIVE_COMMENTS
+setopt LONG_LIST_JOBS
+setopt NUMERIC_GLOB_SORT
+setopt NO_BEEP
+setopt NO_CASE_GLOB
+setopt NO_FLOW_CONTROL
+
+#---------------------------------------------------------------------
+# History
+#---------------------------------------------------------------------
+
+# Start a command with a space to keep it out of history.
+HISTFILE="${ZSH_STATE_DIR}/history"
+HISTSIZE=1000000
+SAVEHIST=1000000
+setopt EXTENDED_HISTORY
+setopt INC_APPEND_HISTORY
+setopt HIST_FIND_NO_DUPS
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_IGNORE_SPACE
+setopt HIST_REDUCE_BLANKS
+setopt HIST_SAVE_NO_DUPS
+setopt HIST_VERIFY
+
+#---------------------------------------------------------------------
+# Completion
+#---------------------------------------------------------------------
+
+setopt ALWAYS_TO_END
+setopt COMPLETE_IN_WORD
+zstyle ':completion:*' completer \
+  _oldlist _expand _complete _match _ignored _approximate
+zstyle -e ':completion:*:approximate:*' max-errors \
+  'reply=( $(( ($#PREFIX + $#SUFFIX) / 3 )) )'
+zstyle ':completion:*:default' list-prompt '%S%M matches%s'
+zstyle ':completion:*:manuals' separate-sections true
+zstyle ':completion:*:manuals.*(^1)' insert-sections true
+zstyle ':completion:approximate*:*' prefix-needed false
+zstyle ':completion:*' accept-exact-dirs true
+zstyle ':completion:*' menu select=2
+zstyle ':completion:*' verbose yes
+zstyle ':completion:*' rehash true
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' accept-exact '*(N)'
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path "${ZSH_CACHE_DIR}/completion"
+WORDCHARS=${WORDCHARS//\/[&.;]}
+
+# Full completion check once a day, the cached dump otherwise.
+autoload -Uz compinit
+_zcompdump="${ZSH_CACHE_DIR}/zcompdump"
+if [[ -n ${_zcompdump}(#qN.mh-24) ]]; then
+  compinit -i -C -d "${_zcompdump}"
+else
+  compinit -i -d "${_zcompdump}"
+fi
+[[ "${_zcompdump}.zwc" -nt "${_zcompdump}" ]] || zcompile "${_zcompdump}"
+unset _zcompdump
+
+#---------------------------------------------------------------------
+# Keys (vi mode)
+#---------------------------------------------------------------------
+
+bindkey -v
+export KEYTIMEOUT=1
+bindkey '^?' backward-delete-char
+bindkey -M vicmd 'u' undo
+bindkey -M vicmd '^r' redo
+bindkey -M viins '^p' history-incremental-pattern-search-backward
+bindkey -M viins '^n' history-incremental-pattern-search-forward
+bindkey -M vicmd '/' history-incremental-pattern-search-backward
+
+# Up/down: search history for lines starting with what's typed
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+for keymap in viins vicmd; do
+  bindkey -M "${keymap}" '^[[A' up-line-or-beginning-search
+  bindkey -M "${keymap}" '^[OA' up-line-or-beginning-search
+  bindkey -M "${keymap}" '^[[B' down-line-or-beginning-search
+  bindkey -M "${keymap}" '^[OB' down-line-or-beginning-search
+done
+unset keymap
+
+# Ctrl+E: edit the command line in $EDITOR
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey -M vicmd '^e' edit-command-line
+bindkey -M viins '^e' edit-command-line
+
+#---------------------------------------------------------------------
+# Aliases
+#---------------------------------------------------------------------
+
+alias df='df -h'
+alias grep='grep --color=auto'
+alias k='kubectl'
+alias ln='ln -v'
+alias vi='nvim'
+alias vim='nvim'
+alias watch='watch '
+
+if (( $+commands[eza] )); then
+  alias ls='eza --icons=auto -F --group-directories-first --color=auto'
+  alias tree='eza --tree --icons=auto'
+elif [[ "${commands[ls]}" == */gnubin/* || "${OSTYPE}" == linux* ]]; then
+  alias ls='ls -F --group-directories-first --color=auto --human-readable'
+else
+  alias ls='ls -F -G -h'
+fi
+alias ll='ls -al'
+
+# Colors in man pages
+export LESS_TERMCAP_mb=$'\E[01;32m'
+export LESS_TERMCAP_md=$'\E[01;32m'
+export LESS_TERMCAP_me=$'\E[0m'
+export LESS_TERMCAP_se=$'\E[0m'
+export LESS_TERMCAP_so=$'\E[01;47;34m'
+export LESS_TERMCAP_ue=$'\E[0m'
+export LESS_TERMCAP_us=$'\E[01;36m'
+
+#---------------------------------------------------------------------
+# Tools (each only when installed)
+#---------------------------------------------------------------------
+
+# mise
+if (( $+commands[mise] )); then
+  export MISE_ACTIVATE_AGGRESSIVE=1
+  _cached_init mise mise activate zsh
+
+  # Keep mise and its tools up to date along with Homebrew
+  if (( $+commands[brew] )); then
+    brew() {
+      command brew "$@"
+      if [[ "$1" == "upgrade" ]]; then
+        print "\nUpdating mise..."
+        mise self-update -y
+        print "\nUpgrading global mise tools..."
+        mise upgrade --global
+        print "\nPruning unused mise tools..."
+        mise prune --yes
+      fi
+    }
+  fi
+fi
+
+# fzf: fuzzy history search on Ctrl+R and on / in normal mode
+if (( $+commands[fzf] )); then
+  export FZF_DEFAULT_OPTS='--layout=reverse --height=40%'
+  export FZF_CTRL_T_COMMAND=''
+  export FZF_ALT_C_COMMAND=''
+  _cached_init fzf fzf --zsh
+  bindkey -M vicmd '/' fzf-history-widget
+fi
+
+# zoxide: `cd` jumps to frequent folders, `cdi` picks one with fzf
+_cached_init zoxide zoxide init zsh --cmd cd
+
+# starship prompt
+if (( $+commands[starship] )); then
+  # Reset starship's keymap widget when re-sourcing this file
+  if [[ "${widgets[zle-keymap-select]#user:}" == \
+        starship_zle-keymap-select(|-wrapped) ]]; then
+    zle -N zle-keymap-select ""
+  fi
+  _cached_init starship starship init zsh
+fi

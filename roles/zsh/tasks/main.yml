@@ -18,6 +18,7 @@
     - {src: profile, dest: "{{ ansible_facts.env.HOME }}/.profile"}
     - {src: bash_profile, dest: "{{ ansible_facts.env.HOME }}/.bash_profile"}
     - {src: zshenv, dest: "{{ ansible_facts.env.HOME }}/.zshenv"}
+    - {src: zshrc, dest: "{{ config_home }}/zsh/.zshrc"}
   loop_control:
     label: "{{ item.dest }}"
 
