@@ -1,10 +1,11 @@
 ---
 # Rex doesn't watch its config file, so reload it after a change.
-# Non-fatal: Rex may not be installed or running yet.
+# Non-fatal (shown in red, but the run continues): Rex may not be
+# running yet.
 - name: Reload Rex config
   ansible.builtin.shell: >-
-    command -v rex >/dev/null
-    && rex config check
-    && rex config reload
-  failed_when: false
+    {{ rex_cli | quote }} config check
+    && {{ rex_cli | quote }} config reload
+  when: rex_cli != ""
+  ignore_errors: true
   changed_when: true

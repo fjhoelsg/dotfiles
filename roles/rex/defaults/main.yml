@@ -1,0 +1,7 @@
+---
+# Where the Rex app may be installed on macOS, and where its CLI lives
+# inside the app bundle. The CLI isn't on PATH after a fresh install.
+rex_app_paths:
+  - /Applications/Rex.app
+  - /Applications/Rex Beta.app
+rex_cli_subpath: Contents/Helpers/Rex Server.app/Contents/MacOS/rex

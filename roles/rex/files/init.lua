@@ -1,4 +1,8 @@
--- Tmux-style key bindings (prefix: Ctrl+B)
+----------------------------------------------------------------------
+-- Tmux-style key bindings
+----------------------------------------------------------------------
+
+-- Prefix: Ctrl+B
 
 -- Tabs ("windows" in tmux)
 rex.bind("ctrl+b>c", "client.tab.new")

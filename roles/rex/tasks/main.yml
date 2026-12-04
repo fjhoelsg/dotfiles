@@ -5,18 +5,36 @@
     state: directory
     mode: "0755"
 
+- name: Look for the rex CLI on PATH
+  ansible.builtin.shell: command -v rex
+  register: rex_on_path
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Look for the rex CLI inside the app bundle (macOS)
+  ansible.builtin.stat:
+    path: "{{ item }}/{{ rex_cli_subpath }}"
+  loop: "{{ rex_app_paths }}"
+  register: rex_bundle_cli
+  when: ansible_facts.os_family == "Darwin"
+
+- name: Pick the rex CLI to use (empty if Rex isn't installed)
+  ansible.builtin.set_fact:
+    rex_cli: >-
+      {{ ([rex_on_path.stdout]
+          + (rex_bundle_cli.results | default([])
+             | selectattr('stat', 'defined')
+             | selectattr('stat.exists')
+             | map(attribute='stat.path') | list))
+         | select | first | default('') }}
+
 - name: Install Rex init.lua
   ansible.builtin.copy:
     src: init.lua
     dest: "{{ config_home }}/rex/init.lua"
     mode: "0644"
   notify: Reload Rex config
-
-- name: Check whether the Rex app is installed (macOS)
-  ansible.builtin.stat:
-    path: /Applications/Rex.app
-  register: rex_app
-  when: ansible_facts.os_family == "Darwin"
 
 - name: Remind to install Rex
   ansible.builtin.debug:
@@ -25,4 +43,4 @@
       https://www.superlogical.com/rex/download (no Homebrew cask).
   when:
     - ansible_facts.os_family == "Darwin"
-    - not rex_app.stat.exists
+    - rex_cli == ""
