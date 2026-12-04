@@ -40,8 +40,7 @@ Coming: neovim.
 ## Set up by hand
 
 - [Rex](https://www.superlogical.com/rex): terminal, not installable
-  with Homebrew. Pick "JetBrainsMono Nerd Font" in its settings
-  (Cmd+,); eza and starship need a Nerd Font for their icons.
+  with Homebrew. The rex role sets its font (`rex_font`).
 - On Arch, 1Password and Rancher Desktop come from the AUR and aren't
   installed here.
 - 1Password is optional: SSH and commit signing fall back to plain

@@ -9,3 +9,7 @@
   when: rex_cli != ""
   ignore_errors: true  # noqa: ignore-errors
   changed_when: true
+
+- name: Remind to restart Rex
+  ansible.builtin.debug:
+    msg: Restart Rex to apply the font.
