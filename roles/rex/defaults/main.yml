@@ -5,3 +5,7 @@ rex_app_paths:
   - /Applications/Rex.app
   - /Applications/Rex Beta.app
 rex_cli_subpath: Contents/Helpers/Rex Server.rex/Contents/MacOS/rex
+
+# NL = no ligatures. Installed by the font-jetbrains-mono-nerd-font cask.
+rex_font: JetBrainsMonoNL Nerd Font Mono
+rex_font_size: 14
