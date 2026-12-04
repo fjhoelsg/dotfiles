@@ -13,5 +13,7 @@
          | default(ansible_facts.env.HOME ~ '/.config', true) }}
 
   roles:
+    - role: shell
+      tags: [shell]
     - role: rex
       tags: [rex]

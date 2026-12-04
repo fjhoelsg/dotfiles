@@ -1,0 +1,8 @@
+---
+# An empty ~/.hushlogin hides the "Last login: ..." banner in new
+# terminal sessions (macOS and Linux).
+- name: Silence the login banner
+  ansible.builtin.copy:
+    content: ""
+    dest: "{{ ansible_facts.env.HOME }}/.hushlogin"
+    mode: "0644"
