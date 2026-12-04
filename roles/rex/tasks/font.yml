@@ -1,0 +1,77 @@
+---
+# Rex keeps its settings in macOS defaults and reads them at launch.
+# Quitting the app keeps shells running (the Rex server owns them), so
+# restarting it is safe even when this playbook runs inside Rex.
+- name: Check whether the Rex font settings would change
+  community.general.osx_defaults:
+    domain: "{{ rex_bundle_id }}"
+    key: "{{ item.key }}"
+    type: "{{ item.type }}"
+    value: "{{ item.value }}"
+  loop: "{{ rex_font_settings }}"
+  check_mode: true
+  register: rex_font_check
+
+- name: Check whether Rex is running
+  ansible.builtin.command:
+    argv:
+      - osascript
+      - -e
+      - application id "{{ rex_bundle_id }}" is running
+  register: rex_running
+  changed_when: false
+  check_mode: false
+  when: rex_font_check is changed  # noqa: no-handler
+
+- name: Ask to restart Rex
+  ansible.builtin.pause:
+    prompt: Restart Rex to apply the font? [y/N]
+  register: rex_restart_answer
+  when:
+    - rex_font_check is changed
+    - rex_running.stdout | default('') == "true"
+    - not ansible_check_mode
+
+- name: Decide whether to restart Rex
+  ansible.builtin.set_fact:
+    rex_restart: >-
+      {{ rex_restart_answer.user_input | default('') | trim | lower
+         in ['y', 'yes'] }}
+
+# Quit before writing, so Rex can't save its old values on the way out.
+- name: Quit Rex
+  ansible.builtin.command:
+    argv:
+      - osascript
+      - -e
+      - tell application id "{{ rex_bundle_id }}" to quit
+  changed_when: true
+  when: rex_restart
+
+- name: Wait for Rex to exit
+  ansible.builtin.command:
+    argv:
+      - osascript
+      - -e
+      - application id "{{ rex_bundle_id }}" is running
+  register: rex_still_running
+  until: rex_still_running.stdout == "false"
+  retries: 20
+  delay: 1
+  changed_when: false
+  when: rex_restart
+
+- name: Write the Rex font settings
+  community.general.osx_defaults:
+    domain: "{{ rex_bundle_id }}"
+    key: "{{ item.key }}"
+    type: "{{ item.type }}"
+    value: "{{ item.value }}"
+  loop: "{{ rex_font_settings }}"
+  notify: Remind to restart Rex
+
+- name: Open Rex again
+  ansible.builtin.command:
+    argv: [open, -b, "{{ rex_bundle_id }}"]
+  changed_when: true
+  when: rex_restart
