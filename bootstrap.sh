@@ -3,12 +3,6 @@
 # Installs Ansible if it's missing, then applies the playbook.
 # Usage: ./bootstrap.sh [extra ansible-playbook args, e.g. --check --diff]
 set -euo pipefail
-cd "$(dirname "$0")"
-
-if [ "$(uname -s)" != Darwin ]; then
-  echo "Only macOS is supported for now." >&2
-  exit 1
-fi
 
 install_ansible() {
   if ! command -v brew >/dev/null 2>&1; then
@@ -24,6 +18,13 @@ install_ansible() {
   fi
   brew install ansible
 }
+
+cd "$(dirname "$0")"
+
+if [ "$(uname -s)" != Darwin ]; then
+  echo "Only macOS is supported for now." >&2
+  exit 1
+fi
 
 if ! command -v ansible-playbook >/dev/null 2>&1; then
   echo "==> Ansible not found, installing it"
