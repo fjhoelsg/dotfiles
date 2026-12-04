@@ -1,0 +1,26 @@
+---
+- name: Create Rex config directory
+  ansible.builtin.file:
+    path: "{{ config_home }}/rex"
+    state: directory
+    mode: "0755"
+
+- name: Install Rex init.lua
+  ansible.builtin.copy:
+    src: init.lua
+    dest: "{{ config_home }}/rex/init.lua"
+    mode: "0644"
+  notify: Reload Rex config
+
+- name: Check whether the Rex app is installed (macOS)
+  ansible.builtin.stat:
+    path: /Applications/Rex.app
+  register: rex_app
+  when: ansible_facts.os_family == "Darwin"
+
+- name: Remind to install Rex
+  ansible.builtin.debug:
+    msg: "Rex isn't installed yet. Download it from https://www.superlogical.com/rex/download (no Homebrew cask)."
+  when:
+    - ansible_facts.os_family == "Darwin"
+    - not rex_app.stat.exists

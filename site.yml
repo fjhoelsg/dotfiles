@@ -1,0 +1,15 @@
+---
+# Apply everything:  ./bootstrap.sh
+# Preview changes:   ./bootstrap.sh --check --diff
+# Apply one tool:    ./bootstrap.sh --tags rex
+- name: Set up this machine
+  hosts: localhost
+  gather_facts: true
+
+  vars:
+    # Respect XDG_CONFIG_HOME if set, otherwise ~/.config
+    config_home: "{{ lookup('env', 'XDG_CONFIG_HOME') | default(ansible_env.HOME ~ '/.config', true) }}"
+
+  roles:
+    - role: rex
+      tags: [rex]
