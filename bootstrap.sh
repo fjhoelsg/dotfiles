@@ -22,15 +22,10 @@ install_ansible() {
       brew install ansible
       ;;
     Linux)
-      if command -v apt-get >/dev/null 2>&1; then
-        sudo apt-get update && sudo apt-get install -y ansible
-      elif command -v dnf >/dev/null 2>&1; then
-        sudo dnf install -y ansible
-      elif command -v pacman >/dev/null 2>&1; then
+      if command -v pacman >/dev/null 2>&1; then
         sudo pacman -S --needed --noconfirm ansible
       else
-        echo "Unsupported Linux distro." >&2
-        echo "Install Ansible manually, then re-run." >&2
+        echo "Only Arch-based Linux is supported for now." >&2
         exit 1
       fi
       ;;
