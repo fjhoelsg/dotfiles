@@ -19,6 +19,8 @@
       tags: [ssh]
     - role: git
       tags: [git]
+    - role: mise
+      tags: [mise]
     - role: rex
       tags: [rex]
     - role: zsh
