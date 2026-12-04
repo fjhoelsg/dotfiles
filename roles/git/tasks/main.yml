@@ -1,6 +1,25 @@
 ---
-# The default email is GitHub's noreply address for the owner of this
-# repo's GitHub remote. It keeps your real email out of public commits.
+# Defaults come from the current global git config, so each run offers
+# the last answer. On a fresh machine the name falls back to the macOS
+# account's full name, and the email to GitHub's noreply address for the
+# owner of this repo's remote (keeps your real email out of commits).
+- name: Read the current git name and email
+  ansible.builtin.command:
+    argv: [git, config, --global, --get, "user.{{ item }}"]
+  loop: [name, email]
+  register: git_current
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Read the macOS account's full name
+  ansible.builtin.command:
+    argv: [id, -F]
+  register: git_full_name
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
 - name: Find this repo's remote
   ansible.builtin.command:
     argv: [git, -C, "{{ playbook_dir }}", remote, get-url, origin]
@@ -9,36 +28,47 @@
   failed_when: false
   check_mode: false
 
-- name: Build the default email from the GitHub owner
+- name: Build the default name and email
   ansible.builtin.set_fact:
+    git_name_default: >-
+      {{ git_current.results[0].stdout
+         | default(git_full_name.stdout if git_full_name.rc == 0 else '',
+                   true) }}
     git_email_default: >-
-      {{ (git_remote.stdout
-          | regex_search('github[.]com[:/]([^/]+)/', '\1') | first)
-         ~ '@users.noreply.github.com'
-         if git_remote.rc == 0
-            and git_remote.stdout is search('github[.]com[:/][^/]+/')
-         else '' }}
+      {{ git_current.results[1].stdout
+         | default((git_remote.stdout
+                    | regex_search('github[.]com[:/]([^/]+)/', '\1')
+                    | default([''], true) | first)
+                   ~ '@users.noreply.github.com'
+                   if git_remote.stdout is search('github[.]com[:/][^/]+/')
+                   else '', true) }}
 
-- name: Ask for the git email for this machine
+- name: Ask for the git name and email for this machine
   ansible.builtin.pause:
     prompt: >-
-      {{ 'Git email (Enter = GitHub noreply, keeps your real email private) ['
-         ~ git_email_default ~ ']'
-         if git_email_default
-         else 'Git email (tip: <github-user>@users.noreply.github.com keeps'
-              ~ ' your real email private)' }}
-  register: git_email_answer
+      {{ item.label }}{{ ' [' ~ item.default ~ ']' if item.default else '' }}
+  loop:
+    - {label: Git name, default: "{{ git_name_default }}"}
+    - {label: Git email, default: "{{ git_email_default }}"}
+  loop_control:
+    label: "{{ item.label }}"
+  register: git_answers
 
-- name: Use the answer, or the default when left empty
+- name: Use the answers, or the defaults when left empty
   ansible.builtin.set_fact:
+    git_name: >-
+      {{ git_answers.results[0].user_input | trim
+         | default(git_name_default, true) }}
     git_email: >-
-      {{ git_email_answer.user_input | trim
+      {{ git_answers.results[1].user_input | trim
          | default(git_email_default, true) }}
 
-- name: Make sure there is an email
+- name: Make sure there is a name and an email
   ansible.builtin.assert:
-    that: git_email | length > 0
-    fail_msg: No git email given and no default available.
+    that:
+      - git_name | length > 0
+      - git_email | length > 0
+    fail_msg: No git name or email given and no default available.
     quiet: true
 
 # ~/.gitconfig takes precedence over ~/.config/git/config; the other
