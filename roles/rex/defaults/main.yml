@@ -4,4 +4,4 @@
 rex_app_paths:
   - /Applications/Rex.app
   - /Applications/Rex Beta.app
-rex_cli_subpath: Contents/Helpers/Rex Server.app/Contents/MacOS/rex
+rex_cli_subpath: Contents/Helpers/Rex Server.rex/Contents/MacOS/rex
