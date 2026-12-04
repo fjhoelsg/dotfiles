@@ -1,7 +1,9 @@
 ---
 - name: Ask for the git email for this machine
   ansible.builtin.pause:
-    prompt: "Git email [{{ git_email_default }}]"
+    prompt: >-
+      Git email (Enter = GitHub noreply, keeps your real email private)
+      [{{ git_email_default }}]
   register: git_email_answer
 
 - name: Use the answer, or the default when left empty
