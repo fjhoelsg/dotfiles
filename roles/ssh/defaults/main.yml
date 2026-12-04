@@ -4,3 +4,6 @@ ssh_1password_socket: >-
   {{ 'Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock'
      if ansible_facts.os_family == 'Darwin'
      else '.1password/agent.sock' }}
+
+# Key file name in ~/.ssh (the public key is this plus .pub).
+ssh_key: id_ed25519

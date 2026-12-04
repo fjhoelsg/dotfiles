@@ -1,5 +1,3 @@
-# Managed by the dotfiles repo (ssh role). Edit it there, not here.
-#
 # Algorithms are left at OpenSSH's defaults on purpose: they include
 # post-quantum key exchange and improve with each release.
 
@@ -11,9 +9,9 @@ HashKnownHosts yes
 # Use the 1Password agent only when 1Password is running.
 Match exec "test -S ~/'{{ ssh_1password_socket }}'"
   IdentityAgent "~/{{ ssh_1password_socket }}"
-  IdentityFile ~/.ssh/id_ed25519.pub
+  IdentityFile ~/.ssh/{{ ssh_key }}.pub
 
 Host *
   PreferredAuthentications publickey
   IdentitiesOnly yes
-  IdentityFile ~/.ssh/id_ed25519
+  IdentityFile ~/.ssh/{{ ssh_key }}
