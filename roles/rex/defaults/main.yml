@@ -9,3 +9,10 @@ rex_cli_subpath: Contents/Helpers/Rex Server.rex/Contents/MacOS/rex
 # NL = no ligatures. Installed by the font-jetbrains-mono-nerd-font cask.
 rex_font: JetBrainsMonoNL Nerd Font Mono
 rex_font_size: 14
+
+rex_bundle_id: com.superlogical.rex
+rex_font_settings:
+  - {key: Workspace.terminalFontName, type: string, value: "{{ rex_font }}"}
+  - key: Workspace.terminalFontPointSize
+    type: float
+    value: "{{ rex_font_size }}"

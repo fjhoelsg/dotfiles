@@ -13,3 +13,4 @@
 - name: Remind to restart Rex
   ansible.builtin.debug:
     msg: Restart Rex to apply the font.
+  when: not rex_restart and rex_running.stdout | default('') == "true"

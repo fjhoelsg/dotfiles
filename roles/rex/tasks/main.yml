@@ -40,18 +40,8 @@
   notify: Reload Rex config
 
 - name: Set Rex font (macOS)
-  community.general.osx_defaults:
-    domain: com.superlogical.rex
-    key: "{{ item.key }}"
-    type: "{{ item.type }}"
-    value: "{{ item.value }}"
-  loop:
-    - {key: Workspace.terminalFontName, type: string, value: "{{ rex_font }}"}
-    - key: Workspace.terminalFontPointSize
-      type: float
-      value: "{{ rex_font_size }}"
+  ansible.builtin.import_tasks: font.yml
   when: ansible_facts.os_family == "Darwin"
-  notify: Remind to restart Rex
 
 - name: Remind to install Rex
   ansible.builtin.debug:
