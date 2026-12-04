@@ -8,6 +8,7 @@
     - "{{ config_home }}/zsh"
     - "{{ ansible_facts.env.HOME }}/.cache/zsh"
     - "{{ ansible_facts.env.HOME }}/.local/state/zsh"
+  register: zsh_dirs
 
 - name: Install shell startup files
   ansible.builtin.copy:
@@ -35,7 +36,10 @@
     remote_src: true
     force: false
     mode: "0600"
-  when: zsh_old_history.stat.exists
+  # In --check the state directory isn't really created, so skip it.
+  when:
+    - zsh_old_history.stat.exists
+    - not (ansible_check_mode and zsh_dirs is changed)
 
 # With ZDOTDIR set, zsh no longer reads these.
 - name: Move old zsh files aside
