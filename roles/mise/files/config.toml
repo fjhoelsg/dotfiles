@@ -1,0 +1,10 @@
+# Global mise config. Edit it in the dotfiles repo, not with
+# `mise use -g`: the next apply overwrites changes made here.
+
+[settings]
+idiomatic_version_file_enable_tools = ["node", "python"]
+
+[tools]
+# Projects pin their own versions (.python-version); this is the
+# fallback everywhere else, kept current by `brew upgrade` (.zshrc).
+python = "latest"

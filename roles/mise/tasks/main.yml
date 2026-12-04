@@ -16,16 +16,30 @@
     creates: "{{ ansible_facts.env.HOME }}/.local/bin/mise"
   when: mise_found.rc != 0
 
-# A separate file in conf.d, so `mise use -g` can keep writing
-# config.toml without this playbook overwriting it.
+- name: Remember where mise is
+  ansible.builtin.set_fact:
+    mise_bin: >-
+      {{ mise_found.stdout if mise_found.rc == 0
+         else ansible_facts.env.HOME ~ '/.local/bin/mise' }}
+
 - name: Create mise config directory
   ansible.builtin.file:
-    path: "{{ config_home }}/mise/conf.d"
+    path: "{{ config_home }}/mise"
     state: directory
     mode: "0755"
 
-- name: Install mise settings
+- name: Install mise config
   ansible.builtin.copy:
-    src: dotfiles.toml
-    dest: "{{ config_home }}/mise/conf.d/dotfiles.toml"
+    src: config.toml
+    dest: "{{ config_home }}/mise/config.toml"
     mode: "0644"
+  notify: Install mise tools
+
+# Settings file from an earlier version of this role
+- name: Move old mise files aside
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: move_aside
+  vars:
+    common_move_aside_files:
+      - "{{ config_home }}/mise/conf.d/dotfiles.toml"

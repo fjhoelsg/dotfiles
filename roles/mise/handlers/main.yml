@@ -1,0 +1,6 @@
+---
+- name: Install mise tools
+  ansible.builtin.command:
+    argv: ["{{ mise_bin }}", install, --yes]
+    chdir: "{{ ansible_facts.env.HOME }}"
+  changed_when: true

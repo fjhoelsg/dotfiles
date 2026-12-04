@@ -19,12 +19,13 @@ Each role has a tag with the same name, used with `--tags` and
 `--skip-tags`.
 
 - `cleanup`: runs after every apply; lists old files the roles moved
-  aside (`*.bak-<timestamp>` in `~`) and asks whether to delete them
+  aside (`*.bak-<timestamp>` in `~` and `~/.config`) and asks whether to
+  delete them
 - `git`: git config, global ignore and attributes, commit signing
 - `macos`: macOS system settings (macOS only). The firewall step asks
   before using sudo; its tag is `macos-sudo`.
-- `mise`: installs mise (its own installer, for `self-update`) and its
-  settings
+- `mise`: installs mise (its own installer, for `self-update`), its
+  global config and global tools (latest Python)
 - `rex`: Rex terminal config
 - `shell`: `~/.hushlogin`
 - `ssh`: SSH config, 1Password agent when running

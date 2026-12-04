@@ -1,13 +1,26 @@
 ---
 # Runs after every apply (tag: always). Lists backups left by the
 # roles and offers to delete them.
-- name: Find backups of old files
+- name: Find backups of old files in ~ and ~/.config
   ansible.builtin.find:
-    paths: "{{ ansible_facts.env.HOME }}"
+    paths: "{{ item.path }}"
+    recurse: "{{ item.recurse }}"
     patterns: "*.bak-*"
     hidden: true
     file_type: any
-  register: cleanup_backups
+  loop:
+    - {path: "{{ ansible_facts.env.HOME }}", recurse: false}
+    - {path: "{{ config_home }}", recurse: true}
+  loop_control:
+    label: "{{ item.path }}"
+  register: cleanup_found
+
+- name: Combine the results
+  ansible.builtin.set_fact:
+    cleanup_backups:
+      files: "{{ cleanup_found.results | map(attribute='files') | flatten }}"
+      matched: >-
+        {{ cleanup_found.results | map(attribute='matched') | sum }}
 
 - name: Ask whether to delete the backups
   ansible.builtin.pause:
@@ -18,7 +31,7 @@
       {% endfor %}
       Delete them? [y/N]
   register: cleanup_answer
-  when: cleanup_backups.matched > 0
+  when: cleanup_backups.matched | int > 0
 
 - name: Delete the backups
   ansible.builtin.file:
@@ -26,5 +39,5 @@
     state: absent
   loop: "{{ cleanup_backups.files | map(attribute='path') | sort }}"
   when:
-    - cleanup_backups.matched > 0
+    - cleanup_backups.matched | int > 0
     - cleanup_answer.user_input | default('') | lower in ['y', 'yes']
