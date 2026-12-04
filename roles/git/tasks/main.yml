@@ -1,0 +1,79 @@
+---
+- name: Ask for the git email for this machine
+  ansible.builtin.pause:
+    prompt: "Git email [{{ git_email_default }}]"
+  register: git_email_answer
+
+- name: Use the answer, or the default when left empty
+  ansible.builtin.set_fact:
+    git_email: >-
+      {{ git_email_answer.user_input | trim
+         | default(git_email_default, true) }}
+
+- name: Check for an old ~/.gitconfig
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.env.HOME }}/.gitconfig"
+  register: git_old_config
+
+# ~/.gitconfig takes precedence over ~/.config/git/config, so move it.
+- name: Move the old ~/.gitconfig out of the way
+  ansible.builtin.command:
+    argv:
+      - mv
+      - "{{ ansible_facts.env.HOME }}/.gitconfig"
+      - >-
+        {{ ansible_facts.env.HOME }}/.gitconfig.bak-{{
+        ansible_facts.date_time.iso8601_basic_short }}
+  when: git_old_config.stat.exists
+  changed_when: true
+
+- name: Check for the signing key and 1Password's signer
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - "{{ git_signing_key | expanduser }}"
+    - "{{ git_1password_signer }}"
+  register: git_signing_files
+
+- name: Decide whether to sign commits
+  ansible.builtin.set_fact:
+    git_signing: "{{ git_signing_files.results[0].stat.exists }}"
+    git_use_1password_signer: "{{ git_signing_files.results[1].stat.exists }}"
+
+- name: Create ~/.config/git
+  ansible.builtin.file:
+    path: "{{ config_home }}/git"
+    state: directory
+    mode: "0755"
+
+- name: Install git config
+  ansible.builtin.template:
+    src: config.j2
+    dest: "{{ config_home }}/git/config"
+    mode: "0644"
+
+- name: Install global ignore and attributes
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ config_home }}/git/{{ item }}"
+    mode: "0644"
+  loop: [ignore, attributes]
+
+# Lets `git log --show-signature` verify your own signed commits.
+- name: Install allowed signers file
+  ansible.builtin.copy:
+    content: >-
+      {{ git_email }} {{ lookup('file', git_signing_key | expanduser) }}
+    dest: "{{ config_home }}/git/allowed_signers"
+    mode: "0644"
+  when: git_signing
+
+- name: Say what happened to the old ~/.gitconfig
+  ansible.builtin.debug:
+    msg: "Moved ~/.gitconfig to ~/.gitconfig.bak-* (it overrides the new one)."
+  when: git_old_config.stat.exists
+
+- name: Remind that commits aren't signed
+  ansible.builtin.debug:
+    msg: "No {{ git_signing_key }}, so commit signing is off."
+  when: not git_signing

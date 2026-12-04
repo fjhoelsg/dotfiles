@@ -1,0 +1,13 @@
+---
+git_name: Jhoel Salas
+# Default answer for the email prompt.
+git_email_default: fjhoelsg@users.noreply.github.com
+
+# Commits are signed with this SSH public key when it exists.
+git_signing_key: "~/.ssh/{{ ssh_key | default('id_ed25519') }}.pub"
+
+# 1Password's signer, used when installed (otherwise ssh-keygen).
+git_1password_signer: >-
+  {{ '/Applications/1Password.app/Contents/MacOS/op-ssh-sign'
+     if ansible_facts.os_family == 'Darwin'
+     else '/opt/1Password/op-ssh-sign' }}

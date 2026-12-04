@@ -1,0 +1,77 @@
+[user]
+    name = {{ git_name }}
+    email = {{ git_email }}
+{% if git_signing %}
+    signingkey = {{ git_signing_key | expanduser }}
+{% endif %}
+[alias]
+    st = status -s
+    lg = log --all --graph --abbrev-commit --date=relative \
+        --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s \
+%Cgreen(%cr)%Creset %C(blue)(%an <%ae>)%Creset'
+    ls = ls-files
+    tags = tag -l
+    branches = branch -a
+    remotes = remote -v
+    contributors = shortlog --summary --numbered
+[apply]
+    whitespace = fix
+[branch]
+    sort = -committerdate
+[checkout]
+    defaultRemote = origin
+[column]
+    ui = auto
+[commit]
+    verbose = true
+{% if git_signing %}
+    gpgsign = true
+{% endif %}
+[core]
+    autocrlf = input
+    trustctime = false
+    untrackedCache = true
+    whitespace = space-before-tab,-indent-with-non-tab,trailing-space
+[diff]
+    algorithm = histogram
+    colorMoved = zebra
+    renames = copies
+[fetch]
+    prune = true
+    pruneTags = true
+{% if git_signing %}
+[gpg]
+    format = ssh
+[gpg "ssh"]
+    allowedSignersFile = {{ config_home }}/git/allowed_signers
+{% if git_use_1password_signer %}
+    program = {{ git_1password_signer }}
+{% endif %}
+{% endif %}
+[help]
+    autocorrect = prompt
+[init]
+    defaultBranch = main
+[merge]
+    conflictStyle = zdiff3
+    log = true
+[pager]
+    branch = false
+[pull]
+    rebase = true
+[push]
+    autoSetupRemote = true
+    followTags = true
+[rebase]
+    autoSquash = true
+    autoStash = true
+    updateRefs = true
+[rerere]
+    enabled = true
+[tag]
+    sort = version:refname
+{% if git_signing %}
+    gpgSign = true
+{% endif %}
+[worktree]
+    guessRemote = true
