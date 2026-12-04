@@ -1,9 +1,6 @@
 [user]
     name = {{ git_name }}
     email = {{ git_email }}
-{% if git_signing %}
-    signingkey = {{ git_signing_key | expanduser }}
-{% endif %}
 [alias]
     st = status -s
     lg = log --all --graph --abbrev-commit --date=relative \
@@ -24,9 +21,6 @@
     ui = auto
 [commit]
     verbose = true
-{% if git_signing %}
-    gpgsign = true
-{% endif %}
 [core]
     autocrlf = input
     trustctime = false
@@ -39,15 +33,6 @@
 [fetch]
     prune = true
     pruneTags = true
-{% if git_signing %}
-[gpg]
-    format = ssh
-[gpg "ssh"]
-    allowedSignersFile = {{ config_home }}/git/allowed_signers
-{% if git_use_1password_signer %}
-    program = {{ git_1password_signer }}
-{% endif %}
-{% endif %}
 [help]
     autocorrect = prompt
 [init]
@@ -70,8 +55,5 @@
     enabled = true
 [tag]
     sort = version:refname
-{% if git_signing %}
-    gpgSign = true
-{% endif %}
 [worktree]
     guessRemote = true

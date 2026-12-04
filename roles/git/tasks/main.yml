@@ -53,19 +53,6 @@
       - "{{ ansible_facts.env.HOME }}/.gitignore"
       - "{{ ansible_facts.env.HOME }}/.gitattributes"
 
-- name: Check for the signing key and 1Password's signer
-  ansible.builtin.stat:
-    path: "{{ item }}"
-  loop:
-    - "{{ git_signing_key | expanduser }}"
-    - "{{ git_1password_signer }}"
-  register: git_signing_files
-
-- name: Decide whether to sign commits
-  ansible.builtin.set_fact:
-    git_signing: "{{ git_signing_files.results[0].stat.exists }}"
-    git_use_1password_signer: "{{ git_signing_files.results[1].stat.exists }}"
-
 - name: Create ~/.config/git
   ansible.builtin.file:
     path: "{{ config_home }}/git"
@@ -84,17 +71,3 @@
     dest: "{{ config_home }}/git/{{ item }}"
     mode: "0644"
   loop: [ignore, attributes]
-
-# Lets `git log --show-signature` verify your own signed commits.
-- name: Install allowed signers file
-  ansible.builtin.copy:
-    content: >-
-      {{ git_email }} {{ lookup('file', git_signing_key | expanduser) }}
-    dest: "{{ config_home }}/git/allowed_signers"
-    mode: "0644"
-  when: git_signing
-
-- name: Remind that commits aren't signed
-  ansible.builtin.debug:
-    msg: "No {{ git_signing_key }}, so commit signing is off."
-  when: not git_signing
