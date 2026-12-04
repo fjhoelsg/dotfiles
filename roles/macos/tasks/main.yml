@@ -37,7 +37,8 @@
   changed_when: true
 
 - name: Check whether ~/Library is hidden
-  ansible.builtin.command: ls -lOd "{{ ansible_facts.env.HOME }}/Library"
+  ansible.builtin.command:
+    argv: [/bin/ls, -lOd, "{{ ansible_facts.env.HOME }}/Library"]
   register: macos_library_flags
   changed_when: false
   check_mode: false
