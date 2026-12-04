@@ -1,9 +1,32 @@
 ---
+# The default email is GitHub's noreply address for the owner of this
+# repo's GitHub remote. It keeps your real email out of public commits.
+- name: Find this repo's remote
+  ansible.builtin.command:
+    argv: [git, -C, "{{ playbook_dir }}", remote, get-url, origin]
+  register: git_remote
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Build the default email from the GitHub owner
+  ansible.builtin.set_fact:
+    git_email_default: >-
+      {{ (git_remote.stdout
+          | regex_search('github[.]com[:/]([^/]+)/', '\1') | first)
+         ~ '@users.noreply.github.com'
+         if git_remote.rc == 0
+            and git_remote.stdout is search('github[.]com[:/][^/]+/')
+         else '' }}
+
 - name: Ask for the git email for this machine
   ansible.builtin.pause:
     prompt: >-
-      Git email (Enter = GitHub noreply, keeps your real email private)
-      [{{ git_email_default }}]
+      {{ 'Git email (Enter = GitHub noreply, keeps your real email private) ['
+         ~ git_email_default ~ ']'
+         if git_email_default
+         else 'Git email (tip: <github-user>@users.noreply.github.com keeps'
+              ~ ' your real email private)' }}
   register: git_email_answer
 
 - name: Use the answer, or the default when left empty
@@ -11,6 +34,12 @@
     git_email: >-
       {{ git_email_answer.user_input | trim
          | default(git_email_default, true) }}
+
+- name: Make sure there is an email
+  ansible.builtin.assert:
+    that: git_email | length > 0
+    fail_msg: No git email given and no default available.
+    quiet: true
 
 - name: Check for an old ~/.gitconfig
   ansible.builtin.stat:
