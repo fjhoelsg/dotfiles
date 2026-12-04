@@ -34,12 +34,3 @@
     dest: "{{ config_home }}/mise/config.toml"
     mode: "0644"
   notify: Install mise tools
-
-# Settings file from an earlier version of this role
-- name: Move old mise files aside
-  ansible.builtin.include_role:
-    name: common
-    tasks_from: move_aside
-  vars:
-    common_move_aside_files:
-      - "{{ config_home }}/mise/conf.d/dotfiles.toml"
