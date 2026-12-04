@@ -43,7 +43,7 @@
     name: common
     tasks_from: move_aside
   vars:
-    move_aside_files:
+    common_move_aside_files:
       - "{{ ansible_facts.env.HOME }}/.zshrc"
       - "{{ ansible_facts.env.HOME }}/.zprofile"
       - "{{ ansible_facts.env.HOME }}/.zlogin"
