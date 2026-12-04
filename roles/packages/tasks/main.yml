@@ -1,0 +1,8 @@
+---
+- name: Install macOS packages
+  ansible.builtin.import_tasks: macos.yml
+  when: ansible_facts.os_family == "Darwin"
+
+- name: Install Arch packages
+  ansible.builtin.import_tasks: arch.yml
+  when: ansible_facts.os_family == "Archlinux"

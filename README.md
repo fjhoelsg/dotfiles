@@ -1,6 +1,6 @@
 # dotfiles
 
-Ansible-managed setup for macOS and Linux.
+Ansible-managed setup for macOS and Arch Linux (including Omarchy).
 
 ```sh
 ./bootstrap.sh                         # install Ansible if needed, then apply
@@ -26,18 +26,23 @@ Each role has a tag with the same name, used with `--tags` and
   before using sudo; its tag is `macos-sudo`.
 - `mise`: installs mise (its own installer, for `self-update`), its
   global config and global tools (latest kubectl, oc, Python, Terraform)
+- `packages`: CLI tools (Homebrew on macOS, pacman on Arch). On macOS
+  it also offers to install apps (AeroSpace, 1Password, Rancher Desktop,
+  JetBrains Mono Nerd Font) and asks first.
 - `rex`: Rex terminal config
 - `shell`: `~/.hushlogin`
 - `ssh`: SSH config, 1Password agent when running
 - `zsh`: zsh and login environment (`~/.profile`, `~/.zshenv`,
   `~/.config/zsh/.zshrc`)
 
-Coming: packages, neovim.
+Coming: neovim.
 
-## Apps not installed here
+## Set up by hand
 
-Used by these dotfiles if present, but installed by hand.
-
-- 1Password: SSH agent and commit signing (optional, falls back to
-  plain SSH keys)
-- [Rex](https://www.superlogical.com/rex): terminal
+- [Rex](https://www.superlogical.com/rex): terminal, not installable
+  with Homebrew. Pick "JetBrainsMono Nerd Font" in its settings
+  (Cmd+,); eza and starship need a Nerd Font for their icons.
+- On Arch, 1Password and Rancher Desktop come from the AUR and aren't
+  installed here.
+- 1Password is optional: SSH and commit signing fall back to plain
+  SSH keys without it.
