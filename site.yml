@@ -21,6 +21,8 @@
       tags: [git]
     - role: rex
       tags: [rex]
+    - role: zsh
+      tags: [zsh]
     - role: macos
       tags: [macos]
       when: ansible_facts.os_family == "Darwin"

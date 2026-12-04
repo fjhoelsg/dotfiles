@@ -1,0 +1,70 @@
+#!/bin/sh
+
+# Login environment, shared by zsh (through ~/.zshenv) and bash.
+# POSIX sh only: /bin/sh is often dash on Linux.
+
+# Run once per session; child shells inherit the result.
+[ -n "${DOTFILES_PROFILE_LOADED}" ] && return
+export DOTFILES_PROFILE_LOADED=1
+
+# macOS: rebuild PATH from the system paths first, so the entries added
+# below end up in front of them.
+if [ -x /usr/libexec/path_helper ]; then
+  # shellcheck disable=SC2123 # emptying PATH on purpose
+  PATH=""
+  eval "$(/usr/libexec/path_helper -s)"
+fi
+
+# Homebrew. Static exports instead of `brew shellenv`, which is slower.
+if [ -x /opt/homebrew/bin/brew ]; then
+  export HOMEBREW_PREFIX=/opt/homebrew
+  export HOMEBREW_CELLAR="${HOMEBREW_PREFIX}/Cellar"
+  export HOMEBREW_REPOSITORY="${HOMEBREW_PREFIX}"
+  export HOMEBREW_NO_ANALYTICS=1
+  PATH="${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin:${PATH}"
+  MANPATH="${HOMEBREW_PREFIX}/share/man:${MANPATH:-}"
+  export INFOPATH="${HOMEBREW_PREFIX}/share/info:${INFOPATH:-}"
+
+  # GNU utilities ahead of the BSD ones
+  for d in "${HOMEBREW_PREFIX}"/opt/*/libexec/gnubin; do
+    [ -d "${d}" ] && PATH="${d}:${PATH}"
+  done
+  for d in "${HOMEBREW_PREFIX}"/opt/*/libexec/gnuman; do
+    [ -d "${d}" ] && MANPATH="${d}:${MANPATH}"
+  done
+  export MANPATH
+fi
+
+# Rancher Desktop
+if [ -d "${HOME}/.rd/bin" ]; then
+  PATH="${PATH}:${HOME}/.rd/bin"
+fi
+
+# mise shims, so tools are found outside interactive shells (editors,
+# GUI apps). Interactive zsh uses `mise activate` on top of this.
+if command -v mise >/dev/null 2>&1; then
+  PATH="${XDG_DATA_HOME:-${HOME}/.local/share}/mise/shims:${PATH}"
+fi
+
+export PATH="${HOME}/.local/bin:${PATH}"
+
+# Environment
+export LANG=en_US.UTF-8
+export EDITOR=nvim
+export VISUAL=nvim
+export PAGER=less
+export LESS='-F -R -c'
+export LESSHISTFILE=-
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
+
+# 1Password SSH agent, for tools that read SSH_AUTH_SOCK directly
+# (ssh itself picks it up from ~/.ssh/config)
+for s in \
+  "${HOME}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" \
+  "${HOME}/.1password/agent.sock"; do
+  if [ -S "${s}" ]; then
+    export SSH_AUTH_SOCK="${s}"
+    break
+  fi
+done
+unset d s

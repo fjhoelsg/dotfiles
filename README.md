@@ -24,8 +24,10 @@ Each role has a tag with the same name, used with `--tags` and
 - `rex`: Rex terminal config
 - `shell`: `~/.hushlogin`
 - `ssh`: SSH config, 1Password agent when running
+- `zsh`: zsh and login environment (`~/.profile`, `~/.zshenv`,
+  `~/.config/zsh/.zshrc`)
 
-Coming: packages, zsh, neovim.
+Coming: packages, neovim.
 
 ## Apps not installed here
 
