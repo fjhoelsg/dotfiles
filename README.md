@@ -3,10 +3,10 @@
 Ansible-managed setup for macOS and Linux.
 
 ```sh
-./bootstrap.sh                       # install Ansible if needed, then apply
-./bootstrap.sh --check --diff        # preview changes without applying
-./bootstrap.sh --tags rex            # apply only one role
-./bootstrap.sh --tags git,ssh        # apply several roles
+./bootstrap.sh                         # install Ansible if needed, then apply
+./bootstrap.sh --check --diff          # preview changes without applying
+./bootstrap.sh --tags rex              # apply only one role
+./bootstrap.sh --tags git,ssh          # apply several roles
 ./bootstrap.sh --skip-tags macos-sudo  # apply all, skip the sudo step
 ```
 
