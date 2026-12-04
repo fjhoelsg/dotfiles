@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+
 # Installs Ansible if it's missing, then applies the playbook.
 # Usage: ./bootstrap.sh [extra ansible-playbook args, e.g. --check --diff]
 set -euo pipefail
@@ -9,9 +10,14 @@ install_ansible() {
     Darwin)
       if ! command -v brew >/dev/null 2>&1; then
         echo "==> Installing Homebrew"
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+        brew_url="https://raw.githubusercontent.com/Homebrew/install/HEAD"
+        /bin/bash -c "$(curl -fsSL "$brew_url/install.sh")"
         # Make brew available in this shell (Apple Silicon or Intel path)
-        eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
+        if [ -x /opt/homebrew/bin/brew ]; then
+          eval "$(/opt/homebrew/bin/brew shellenv)"
+        else
+          eval "$(/usr/local/bin/brew shellenv)"
+        fi
       fi
       brew install ansible
       ;;
@@ -21,10 +27,10 @@ install_ansible() {
       elif command -v dnf >/dev/null 2>&1; then
         sudo dnf install -y ansible
       elif command -v pacman >/dev/null 2>&1; then
-        # Arch and Arch-based distros (e.g. Omarchy)
         sudo pacman -S --needed --noconfirm ansible
       else
-        echo "Unsupported Linux distro: install Ansible manually, then re-run." >&2
+        echo "Unsupported Linux distro." >&2
+        echo "Install Ansible manually, then re-run." >&2
         exit 1
       fi
       ;;

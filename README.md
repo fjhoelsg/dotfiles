@@ -8,6 +8,7 @@ Ansible-managed setup for macOS and Linux.
 ./bootstrap.sh --tags rex      # apply only one tool
 ```
 
-Edit files in this repo, then apply. Files in `~` are overwritten on apply, so don't edit them directly.
+Edit files in this repo, then apply. Files in `~` are overwritten on apply,
+so don't edit them directly.
 
 Roles: `rex` (more coming: packages, zsh, git, neovim).
