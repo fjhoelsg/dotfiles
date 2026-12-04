@@ -44,7 +44,9 @@
 # ~/.gitconfig takes precedence over ~/.config/git/config; the other
 # two were only used through it.
 - name: Move old git files aside
-  ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/move_aside.yml"
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: move_aside
   vars:
     move_aside_files:
       - "{{ ansible_facts.env.HOME }}/.gitconfig"
