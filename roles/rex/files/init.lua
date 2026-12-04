@@ -1,0 +1,44 @@
+-- Tmux-style key bindings (prefix: Ctrl+B)
+
+-- Tabs ("windows" in tmux)
+rex.bind("ctrl+b>c", "client.tab.new")
+
+-- Next/previous tab. Wrapped in our own actions so the keys always
+-- count as handled and never reach the terminal, even with one tab.
+rex.action{
+  name  = "tab_next",
+  title = "Next Tab (tmux)",
+  run   = function(ctx, args)
+    rex.client.queue("client.tab.next")
+  end,
+}
+rex.action{
+  name  = "tab_previous",
+  title = "Previous Tab (tmux)",
+  run   = function(ctx, args)
+    rex.client.queue("client.tab.previous")
+  end,
+}
+rex.bind("ctrl+b>n", "tab_next")
+rex.bind("ctrl+b>p", "tab_previous")
+
+-- Panes ("panes" in tmux too). % and " on a US layout.
+rex.bind("ctrl+b>shift+5", "pane.split", { direction = "right" })
+rex.bind("ctrl+b>shift+'", "pane.split", { direction = "down" })
+rex.bind("ctrl+b>z", "pane.zoom")
+rex.bind("ctrl+b>x", "pane.close")
+
+-- Move between panes with vim keys
+local function focus(direction)
+  return function()
+    rex.session.focus_direction{ direction = direction }
+    return true
+  end
+end
+rex.bind("ctrl+b>h", focus("left"))
+rex.bind("ctrl+b>j", focus("down"))
+rex.bind("ctrl+b>k", focus("up"))
+rex.bind("ctrl+b>l", focus("right"))
+
+-- Press Ctrl+B twice to send one Ctrl+B to the program (e.g. page up in Neovim)
+rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
