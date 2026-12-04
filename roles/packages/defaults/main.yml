@@ -2,7 +2,7 @@
 # Package lists. Versioned dev tools (kubectl, oc, terraform, python)
 # come from mise instead (roles/mise).
 
-# macOS: Homebrew formulae
+# Homebrew formulae
 packages_brew:
   - ansible
   - coreutils
@@ -23,7 +23,7 @@ packages_brew:
   - yq
   - zoxide
 
-# macOS: apps and fonts (asked before installing)
+# Apps and fonts (asked before installing)
 packages_brew_taps:
   - nikitabobko/tap
 packages_brew_casks:
@@ -32,21 +32,3 @@ packages_brew_casks:
   - font-jetbrains-mono-nerd-font
   - nikitabobko/tap/aerospace
   - rancher
-
-# Arch Linux (pacman)
-packages_pacman:
-  - ansible
-  - eza
-  - fzf
-  - git
-  - git-lfs
-  - github-cli
-  - go-yq
-  - jq
-  - moreutils
-  - neovim
-  - openssh
-  - starship
-  - ttf-jetbrains-mono-nerd
-  - zoxide
-  - zsh
