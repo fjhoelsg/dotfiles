@@ -73,6 +73,9 @@ macos_defaults:
   - {domain: com.apple.dock, key: autohide, type: bool, value: true}
   - {domain: com.apple.dock, key: autohide-delay, type: float, value: 0}
   - {domain: com.apple.dock, key: mru-spaces, type: bool, value: false}
+  # Group windows by app in Mission Control, for AeroSpace:
+  # https://nikitabobko.github.io/AeroSpace/guide#a-note-on-mission-control
+  - {domain: com.apple.dock, key: expose-group-apps, type: bool, value: true}
 
   # Screenshots (still saved to the Desktop, the default)
   - {domain: com.apple.screencapture, key: disable-shadow,
