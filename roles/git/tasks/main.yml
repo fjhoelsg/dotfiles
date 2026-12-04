@@ -48,7 +48,7 @@
     name: common
     tasks_from: move_aside
   vars:
-    move_aside_files:
+    common_move_aside_files:
       - "{{ ansible_facts.env.HOME }}/.gitconfig"
       - "{{ ansible_facts.env.HOME }}/.gitignore"
       - "{{ ansible_facts.env.HOME }}/.gitattributes"
