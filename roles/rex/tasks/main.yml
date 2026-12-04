@@ -17,7 +17,9 @@
     path: "{{ item }}/{{ rex_cli_subpath }}"
   loop: "{{ rex_app_paths }}"
   register: rex_bundle_cli
-  when: ansible_facts.os_family == "Darwin"
+  when:
+    - ansible_facts.os_family == "Darwin"
+    - rex_on_path.rc != 0
 
 - name: Pick the rex CLI to use (empty if Rex isn't installed)
   ansible.builtin.set_fact:
