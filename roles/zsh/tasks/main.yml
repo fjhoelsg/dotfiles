@@ -1,0 +1,37 @@
+---
+- name: Create zsh config, cache and state directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ config_home }}/zsh"
+    - "{{ ansible_facts.env.HOME }}/.cache/zsh"
+    - "{{ ansible_facts.env.HOME }}/.local/state/zsh"
+
+- name: Install shell startup files
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - {src: profile, dest: "{{ ansible_facts.env.HOME }}/.profile"}
+    - {src: bash_profile, dest: "{{ ansible_facts.env.HOME }}/.bash_profile"}
+    - {src: zshenv, dest: "{{ ansible_facts.env.HOME }}/.zshenv"}
+  loop_control:
+    label: "{{ item.dest }}"
+
+# Keep the old history: copy it once to the new location.
+- name: Check for old zsh history
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.env.HOME }}/.zhistory"
+  register: zsh_old_history
+
+- name: Copy old zsh history to the new location
+  ansible.builtin.copy:
+    src: "{{ ansible_facts.env.HOME }}/.zhistory"
+    dest: "{{ ansible_facts.env.HOME }}/.local/state/zsh/history"
+    remote_src: true
+    force: false
+    mode: "0600"
+  when: zsh_old_history.stat.exists

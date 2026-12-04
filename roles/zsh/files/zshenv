@@ -1,0 +1,12 @@
+#!/usr/bin/env zsh
+
+# Read by every zsh, scripts included: keep it small.
+
+# Keep the rest of the zsh config in ~/.config/zsh
+export ZDOTDIR="${XDG_CONFIG_HOME:-${HOME}/.config}/zsh"
+
+# macOS: skip /etc/zprofile and friends, whose path_helper would move
+# the system paths back in front of ours.
+[[ "${OSTYPE}" == darwin* ]] && setopt NO_GLOBAL_RCS
+
+source "${HOME}/.profile"
