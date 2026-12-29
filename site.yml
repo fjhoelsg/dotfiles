@@ -41,9 +41,26 @@
       tags: [always]
 
   # Runs after the roles and their handlers, so reminders come last.
+  # bootstrap.sh passes reminders_file and prints the reminders itself,
+  # after the recap.
   post_tasks:
     - name: Show reminders
       ansible.builtin.debug:
         msg: "{{ common_reminders }}"
-      when: common_reminders | default([]) | length > 0
+      when:
+        - common_reminders | default([]) | length > 0
+        - reminders_file is not defined
+      tags: [always]
+
+    - name: Hand reminders to bootstrap.sh
+      ansible.builtin.copy:
+        content: "{{ common_reminders | join('\n') }}\n"
+        dest: "{{ reminders_file }}"
+        mode: "0600"
+      # Written in --check runs too, and kept out of --diff output.
+      check_mode: false
+      diff: false
+      when:
+        - common_reminders | default([]) | length > 0
+        - reminders_file is defined
       tags: [always]
