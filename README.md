@@ -89,21 +89,9 @@ Coming: neovim.
 ## GitHub CLI sign-in
 
 When `gh` is signed out, `bootstrap.sh` offers to run `gh auth login`
-after the playbook; `gh` then asks for the host and protocol itself.
-
-`gh` API calls always use the token from `gh auth login`. git clone and
-push use the protocol chosen at sign-in, set per host, so hosts can
-differ:
-
-```sh
-gh auth login -h github.com -p ssh      # git over SSH
-gh auth login -h <ghe-host> -p https    # HTTPS, gh as git credential helper
-```
-
-With `-p ssh`, `gh` offers to upload any `~/.ssh/*.pub`, including
-`id_ecdsa_sk.pub`; pick Skip if the key is already on GitHub. With
-`-p https` no SSH key is needed. Change a host later with
-`gh config set git_protocol ssh -h github.com`.
+after the playbook. If you pick SSH for git, `gh` offers to upload any
+`~/.ssh/*.pub`, including `id_ecdsa_sk.pub`; pick Skip if the key is
+already there.
 
 ## Lint
 
