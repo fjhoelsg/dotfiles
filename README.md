@@ -15,8 +15,8 @@ so don't edit them directly.
 
 On a fresh Mac, clone over HTTPS (there's no SSH key yet). `bootstrap.sh`
 installs Homebrew and Ansible if they're missing. Once the ssh role has
-created the key and you've added `~/.ssh/id_ecdsa_sk.pub` to GitHub,
-switch the remote to SSH.
+created the key and you've added `~/.ssh/id_ecdsa_sk.pub` to GitHub
+(`gh auth login` can do that, see below), switch the remote to SSH.
 
 ## Prompts
 
@@ -84,6 +84,22 @@ Coming: neovim.
   `delete-ctk-identity` rejects), run `sc_auth delete-ctk-identity -h
   <hash>`, delete `~/.ssh/id_ecdsa_sk*` and remove the public key
   wherever you added it.
+
+## GitHub CLI sign-in
+
+`gh` API calls always use the token from `gh auth login`. git clone and
+push use the protocol chosen at sign-in, set per host, so both can live
+on one Mac:
+
+```sh
+gh auth login -h github.com -p ssh      # personal: git over SSH
+gh auth login -h <ghe-host> -p https    # work: gh as git credential helper
+```
+
+With `-p ssh`, `gh` offers to upload any `~/.ssh/*.pub`, including
+`id_ecdsa_sk.pub`; pick Skip if the key is already on GitHub. With
+`-p https` no SSH key is needed. Change a host later with
+`gh config set git_protocol ssh -h github.com`.
 
 ## Lint
 
