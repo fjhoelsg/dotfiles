@@ -43,3 +43,25 @@
   when:
     - packages_casks_missing | length > 0
     - packages_casks_answer.user_input | default('') | lower in ['y', 'yes']
+
+- name: Work out which AI coding tools are missing
+  ansible.builtin.set_fact:
+    packages_ai_missing: >-
+      {{ packages_brew_ai_casks
+         | reject('in', packages_casks_installed.stdout_lines)
+         | list }}
+
+- name: Ask before installing AI coding tools
+  ansible.builtin.pause:
+    prompt: >-
+      Install AI coding tools: {{ packages_ai_missing | join(', ') }}? [y/N]
+  register: packages_ai_answer
+  when: packages_ai_missing | length > 0
+
+- name: Install AI coding tools
+  community.general.homebrew_cask:
+    name: "{{ packages_ai_missing }}"
+    state: present
+  when:
+    - packages_ai_missing | length > 0
+    - packages_ai_answer.user_input | default('') | lower in ['y', 'yes']

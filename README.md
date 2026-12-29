@@ -28,7 +28,8 @@ Each role has a tag with the same name, used with `--tags` and
   global config and global tools (latest kubectl, oc, Python, Terraform)
 - `packages`: CLI tools with Homebrew. It also offers to install apps
   (AeroSpace, 1Password, Rancher Desktop, JetBrains Mono Nerd Font) and
-  asks first.
+  AI coding tools (Claude Code, Codex, T3 Code), asking first for each
+  group.
 - `rex`: Rex terminal config
 - `shell`: `~/.hushlogin`
 - `ssh`: SSH config, 1Password agent when running
