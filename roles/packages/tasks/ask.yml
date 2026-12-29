@@ -1,0 +1,67 @@
+---
+# Casks are apps, which IT may already manage on a work laptop, so ask
+# first, and only when something is missing.
+- name: List installed casks
+  ansible.builtin.command: brew list --cask --full-name -1
+  register: packages_casks_installed
+  changed_when: false
+  check_mode: false
+
+- name: Work out which casks are missing
+  ansible.builtin.set_fact:
+    packages_casks_missing: >-
+      {{ packages_brew_casks
+         | reject('in', packages_casks_installed.stdout_lines)
+         | list }}
+
+- name: Ask before installing apps
+  ansible.builtin.pause:
+    prompt: >-
+      Install these apps with Homebrew:
+      {{ packages_casks_missing | join(', ') }}? [y/N]
+  register: packages_casks_answer
+  when: packages_casks_missing | length > 0
+
+- name: Work out which AI coding tools are missing
+  ansible.builtin.set_fact:
+    packages_ai_missing: >-
+      {{ packages_brew_ai_casks
+         | reject('in', packages_casks_installed.stdout_lines)
+         | list }}
+
+- name: Ask before installing AI coding tools
+  ansible.builtin.pause:
+    prompt: >-
+      Install AI coding tools: {{ packages_ai_missing | join(', ') }}? [y/N]
+  register: packages_ai_answer
+  when: packages_ai_missing | length > 0
+
+- name: Note whether a container runtime is installed
+  ansible.builtin.set_fact:
+    packages_runtime_found: >-
+      {{ packages_container_runtimes
+         | select('in', packages_casks_installed.stdout_lines)
+         | list | length > 0 }}
+
+- name: Ask which container runtime to install
+  ansible.builtin.pause:
+    prompt: >-
+      Container runtime
+      ({{ (['none'] + packages_container_runtimes) | join('/') }}) [none]
+  register: packages_runtime_answer
+  when: not packages_runtime_found | bool
+
+- name: Note the chosen container runtime
+  ansible.builtin.set_fact:
+    packages_runtime: >-
+      {{ packages_runtime_answer.user_input | default('') | trim | lower
+         | default('none', true) }}
+
+- name: Check the container runtime answer
+  ansible.builtin.assert:
+    that: >-
+      packages_runtime in ['none'] + packages_container_runtimes
+    fail_msg: >-
+      Unknown container runtime '{{ packages_runtime }}'. Pick none or
+      {{ packages_container_runtimes | join(' or ') }}.
+    quiet: true

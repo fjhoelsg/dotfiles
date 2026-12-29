@@ -1,0 +1,22 @@
+---
+- name: List Secure Enclave identities
+  ansible.builtin.command:
+    argv: [/usr/sbin/sc_auth, list-ctk-identities]
+  register: ssh_enclave_list
+  changed_when: false
+  check_mode: false
+
+# Columns: key type, hash, protection, label, ...
+- name: Note whether this Mac has the key
+  ansible.builtin.set_fact:
+    ssh_enclave_found: >-
+      {{ ssh_enclave_list.stdout is search('(?m)^\S+ +\S+ +\S+ +'
+         ~ ssh_enclave_label | regex_escape ~ '( |$)') }}
+
+- name: Ask before creating a key
+  ansible.builtin.pause:
+    prompt: "Create a Secure Enclave SSH key (Touch ID)? [y/N]"
+  register: ssh_enclave_answer
+  when:
+    - not ssh_enclave_found | bool
+    - not ansible_check_mode

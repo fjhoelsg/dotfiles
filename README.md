@@ -27,17 +27,23 @@ below), switch the remote to SSH.
 
 ## Prompts
 
-Nothing per machine is stored in the repo; a run asks instead. Enter
-keeps the default shown in brackets, and every y/N defaults to no.
+Nothing per machine is stored in the repo; a run asks instead. The
+questions all come at the start, so the rest of the run needs no input
+apart from the sudo password. Enter keeps the default shown in brackets,
+and every y/N defaults to no. `--tags` asks only the questions of the
+roles it runs.
 
-- Git name and email, every run
 - Apps and AI coding tools, only when one is missing
+- Container runtime, only when none is installed
 - Creating a Secure Enclave SSH key, only when this Mac has none
-- Settings that need sudo, every run (skip with `--skip-tags macos-sudo`);
-  after a yes, the sudo password only when a setting isn't applied yet
+- Git name and email, every run
 - Restarting Rex, only when its font changes and it's running
+- Settings that need sudo, every run (skip with `--skip-tags macos-sudo`);
+  after a yes, the sudo password comes later in the run, only when a
+  setting isn't applied yet
+- Deleting old files the roles moved aside, at the end, only when there
+  are some
 - Signing in to GitHub CLI, after the playbook, only when signed out
-- Deleting old files the roles moved aside, only when there are some
 
 ## Roles
 
