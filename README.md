@@ -1,8 +1,8 @@
 # dotfiles
 
 ```sh
-git clone https://github.com/fjhoelsg/dotfiles.git ~/dotfiles
-~/dotfiles/bootstrap.sh
+git clone https://github.com/fjhoelsg/dotfiles.git
+dotfiles/bootstrap.sh
 ```
 
 Ansible-managed setup for macOS.
