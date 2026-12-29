@@ -80,11 +80,20 @@ Coming: neovim.
   password after screen saver begins or display is turned off >
   Immediately.
 - Key repeat changes need a log out and back in.
-- Removing a Secure Enclave SSH key: find its hex hash with
-  `sc_auth list-ctk-identities` (not `-t ssh`, whose SHA256 hash
-  `delete-ctk-identity` rejects), run `sc_auth delete-ctk-identity -h
-  <hash>`, delete `~/.ssh/id_ecdsa_sk*` and remove the public key
-  wherever you added it.
+
+## Removing the SSH key
+
+The ssh role never deletes Secure Enclave keys. To remove one, use the
+hex hash from plain `sc_auth list-ctk-identities` (`-t ssh` shows a
+SHA256 hash that `delete-ctk-identity` rejects):
+
+```sh
+sc_auth list-ctk-identities
+sc_auth delete-ctk-identity -h <hash>
+rm ~/.ssh/id_ecdsa_sk ~/.ssh/id_ecdsa_sk.pub
+```
+
+Then remove the public key wherever you added it.
 
 ## GitHub CLI sign-in
 
