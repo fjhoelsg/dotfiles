@@ -72,16 +72,6 @@
       loop_control:
         label: "id_ecdsa_sk{{ item.to }}"
 
-    - name: Read the public key
-      ansible.builtin.slurp:
-        src: "{{ ansible_facts.env.HOME }}/.ssh/id_ecdsa_sk.pub"
-      register: ssh_enclave_pub
-
-    - name: Remind to add the key to GitHub
-      ansible.builtin.debug:
-        msg: >-
-          Add to GitHub (Settings > SSH keys):
-          {{ ssh_enclave_pub.content | b64decode | trim }}
   always:
     - name: Remove the scratch folder
       ansible.builtin.file:
