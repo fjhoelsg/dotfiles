@@ -50,6 +50,34 @@
   changed_when: true
   when: "'hidden' in macos_library_flags.stdout"
 
+- name: Read the current key mapping
+  ansible.builtin.command: /usr/bin/hidutil property --get UserKeyMapping
+  register: macos_key_mapping_current
+  changed_when: false
+  check_mode: false
+
+- name: Remap keys
+  ansible.builtin.command:
+    argv: [/usr/bin/hidutil, property, --set, "{{ macos_key_mapping_json }}"]
+  changed_when: true
+  when: >-
+    macos_key_mapping_codes
+    | reject('in', macos_key_mapping_current.stdout) | list | length > 0
+
+- name: Create ~/Library/LaunchAgents
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/Library/LaunchAgents"
+    state: directory
+    mode: "0755"
+
+- name: Remap keys at login
+  ansible.builtin.template:
+    src: keymapping.plist.j2
+    dest: >-
+      {{ ansible_facts.env.HOME }}/Library/LaunchAgents/{{
+         macos_key_mapping_label }}.plist
+    mode: "0644"
+
 - name: Settings that need sudo
   ansible.builtin.import_tasks: sudo.yml
   tags: [macos-sudo]
@@ -58,8 +86,6 @@
   ansible.builtin.debug:
     msg:
       - Key repeat changes need a log out and back in.
-      - "Caps Lock to Esc: System Settings > Keyboard > Keyboard"
-      - "  Shortcuts > Modifier Keys (once per keyboard)."
       - "Lock screen right away: System Settings > Lock Screen >"
       - "  Require password after screen saver begins or display is"
       - "  turned off > Immediately."
