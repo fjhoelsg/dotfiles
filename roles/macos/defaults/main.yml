@@ -86,6 +86,7 @@ macos_defaults:
   - {domain: com.apple.dock, key: minimize-to-application,
      type: bool, value: true}
   - {domain: com.apple.dock, key: autohide, type: bool, value: true}
+  - {domain: com.apple.dock, key: show-recents, type: bool, value: false}
   - {domain: com.apple.dock, key: autohide-delay, type: float, value: 0}
   - {domain: com.apple.dock, key: mru-spaces, type: bool, value: false}
   - {domain: com.apple.dock, key: expose-animation-duration,
