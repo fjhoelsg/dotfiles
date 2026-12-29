@@ -78,3 +78,12 @@
         path: "{{ ssh_enclave_tmp.path }}"
         state: absent
       when: ssh_enclave_tmp.path is defined
+
+- name: Remind to add the new key
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: remind
+  vars:
+    common_remind: >-
+      New SSH key: add ~/.ssh/id_ecdsa_sk.pub wherever you use SSH.
+  when: ssh_enclave_created is not skipped
