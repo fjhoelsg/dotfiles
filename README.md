@@ -25,7 +25,7 @@ keeps the default shown in brackets, and every y/N defaults to no.
 - Git name and email, every run
 - Apps and AI coding tools, only when one is missing
 - Creating a Secure Enclave SSH key, only when this Mac has none
-- Settings that need sudo, every run (or skip with `macos-sudo`)
+- Settings that need sudo, every run (skip with `--skip-tags macos-sudo`)
 - Restarting Rex, only when its font changes and it's running
 - Deleting old files the roles moved aside, only when there are some
 
