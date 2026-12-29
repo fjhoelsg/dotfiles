@@ -5,8 +5,14 @@ macos_key_repeat:
   KeyRepeat: 1
   InitialKeyRepeat: 20
 
+# Minutes before the display sleeps (and the screen locks). Set with
+# pmset, so only applied in the sudo step.
+macos_display_sleep:
+  battery: 10
+  power: 30
+
 # macOS settings applied with `defaults write`. Each item: domain, key,
-# type (bool, int, float, string) and value.
+# type (bool, int, float, string), value and optionally host (currentHost).
 macos_defaults:
   # Keyboard and typing
   - {domain: NSGlobalDomain, key: ApplePressAndHoldEnabled,
@@ -76,6 +82,10 @@ macos_defaults:
   # Group windows by app in Mission Control, for AeroSpace:
   # https://nikitabobko.github.io/AeroSpace/guide#a-note-on-mission-control
   - {domain: com.apple.dock, key: expose-group-apps, type: bool, value: true}
+
+  # Screen saver never starts on its own: display sleep locks the screen
+  - {domain: com.apple.screensaver, key: idleTime, type: int, value: 0,
+     host: currentHost}
 
   # Screenshots (still saved to the Desktop, the default)
   - {domain: com.apple.screencapture, key: disable-shadow,
