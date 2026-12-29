@@ -73,9 +73,10 @@ Each role has a tag with the same name, used with `--tags` and
   Each ships its own `docker` CLI; `k3d` is in the CLI tools. Casks
   from third-party taps (AeroSpace) are trusted one by one with
   `brew trust --cask`, not the whole tap.
-- `rex`: Rex terminal `init.lua` and font (`rex_font`). Reloads the
-  config on every run (quitting Rex keeps its server running with the
-  old config).
+- `rex`: Rex terminal `init.lua` (tmux-style bindings, prefix Ctrl+B;
+  resize mode: Ctrl+B r, then h/j/k/l, Escape or Enter to leave) and
+  font (`rex_font`). Reloads the config on every run (quitting Rex keeps
+  its server running with the old config).
 - `shell`: `~/.hushlogin`
 - `ssh`: SSH config; machine-local hosts go in `~/.ssh/config.d/`. If
   this Mac has no Secure Enclave SSH key (`ssh_enclave_label`), asks

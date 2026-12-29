@@ -50,5 +50,16 @@ rex.bind("ctrl+b>ctrl+j", "pane.resize", { direction = "down", amount = 5 })
 rex.bind("ctrl+b>ctrl+k", "pane.resize", { direction = "up", amount = 5 })
 rex.bind("ctrl+b>ctrl+l", "pane.resize", { direction = "right", amount = 5 })
 
+-- Rex has no repeat timer like tmux `bind -r`, so Ctrl+B r enters a mode
+-- where h/j/k/l resize until Escape or Enter
+rex.mode("resize", { exclusive = true })
+rex.bind("ctrl+b>r", "client.mode.enter", { name = "resize" })
+rex.bind("resize/h", "pane.resize", { direction = "left", amount = 5 })
+rex.bind("resize/j", "pane.resize", { direction = "down", amount = 5 })
+rex.bind("resize/k", "pane.resize", { direction = "up", amount = 5 })
+rex.bind("resize/l", "pane.resize", { direction = "right", amount = 5 })
+rex.bind("resize/escape", "client.mode.exit")
+rex.bind("resize/enter", "client.mode.exit")
+
 -- Press Ctrl+B twice to send one Ctrl+B to the program (e.g. page up in Neovim)
 rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
