@@ -31,7 +31,8 @@ Nothing per machine is stored in the repo; a run asks instead. The
 questions all come at the start, so the rest of the run needs no input
 apart from the cleanup question at the end. Enter keeps the default shown in brackets,
 and every y/N defaults to no. `--tags` asks only the questions of the
-roles it runs.
+roles it runs. Each question rings the terminal bell and starts with a
+bold `>> Input needed:` line.
 
 - Apps and AI coding tools, only when one is missing
 - Container runtime, only when none is installed

@@ -15,7 +15,8 @@
 
 - name: Ask before creating a key
   ansible.builtin.pause:
-    prompt: "Create a Secure Enclave SSH key (Touch ID)? [y/N]"
+    prompt: >-
+      {{ input_needed }}Create a Secure Enclave SSH key (Touch ID)? [y/N]
   register: ssh_enclave_answer
   when:
     - not ssh_enclave_found | bool

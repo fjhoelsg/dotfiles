@@ -46,7 +46,8 @@
 - name: Ask for the git name and email for this machine
   ansible.builtin.pause:
     prompt: >-
-      {{ item.label }}{{ ' [' ~ item.default ~ ']' if item.default else '' }}
+      {{ input_needed }}{{ item.label }}
+      {{- ' [' ~ item.default ~ ']' if item.default else '' }}
   loop:
     - {label: Git name, default: "{{ git_name_default }}"}
     - {label: Git email, default: "{{ git_email_default }}"}

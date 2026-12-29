@@ -45,6 +45,12 @@ print_reminders() {
   done <"$1"
 }
 
+# Same look as the playbook's prompts (input_needed in site.yml).
+input_needed() {
+  printf '\a\n%s>> Input needed:%s\n' "$(tput bold)$(tput setaf 5)" \
+    "$(tput sgr0)" >&2
+}
+
 echo "==> Applying dotfiles"
 # The playbook writes its reminders here, so they print after the recap.
 reminders_file=$(mktemp)
@@ -53,6 +59,7 @@ ansible-playbook site.yml -e "reminders_file=$reminders_file" "$@"
 
 if command -v gh >/dev/null 2>&1 && [ -t 0 ] \
   && ! gh auth status >/dev/null 2>&1; then
+  input_needed
   read -r -p "Sign in to GitHub CLI? [y/N] " answer
   case "$answer" in
     [yY]*) gh auth login ;;

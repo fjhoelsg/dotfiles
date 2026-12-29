@@ -6,8 +6,8 @@
 - name: Ask before applying settings that need sudo
   ansible.builtin.pause:
     prompt: >-
-      Turn on the firewall, set display sleep and use Touch ID for sudo
-      (needs sudo)? [y/N]
+      {{ input_needed }}Turn on the firewall, set display sleep and use
+      Touch ID for sudo (needs sudo)? [y/N]
   register: macos_sudo_answer
 
 - name: Check what needs sudo
@@ -62,7 +62,7 @@
 
     - name: Ask for the sudo password
       ansible.builtin.pause:
-        prompt: "sudo password"
+        prompt: "{{ input_needed }}sudo password"
         echo: false
       register: macos_sudo_password
       when: >-

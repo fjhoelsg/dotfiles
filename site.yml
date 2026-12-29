@@ -11,6 +11,9 @@
     config_home: >-
       {{ lookup('env', 'XDG_CONFIG_HOME')
          | default(ansible_facts.env.HOME ~ '/.config', true) }}
+    # Starts every prompt: a bell (Rex marks the tab) and a bold line, so a
+    # question doesn't get lost after pages of task output.
+    input_needed: "\a\n\e[1;35m>> Input needed:\e[0m\n"
 
   pre_tasks:
     - name: Check this is macOS
