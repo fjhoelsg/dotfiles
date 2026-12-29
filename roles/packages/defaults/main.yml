@@ -16,6 +16,7 @@ packages_brew:
   - gnu-sed
   - gnu-tar
   - grep
+  - k3d
   - moreutils
   - neovim
   - openssh
@@ -33,7 +34,6 @@ packages_brew_casks:
   - 1password-cli
   - font-jetbrains-mono-nerd-font
   - nikitabobko/tap/aerospace
-  - rancher
 
 # AI coding tools (asked before installing; skip on the work laptop)
 packages_brew_ai_casks:
