@@ -76,7 +76,9 @@ Each role has a tag with the same name, used with `--tags` and
   (public key in `id_ecdsa_sk.pub`).
 - `zsh`: zsh and login environment (`~/.profile`, `~/.zshenv`,
   `~/.config/zsh/.zshrc`). If the IBM Cloud CLI is installed,
-  `brew upgrade` also updates it and its plugins.
+  `brew upgrade` also updates it and its plugins. History lives in
+  `~/.local/state/zsh/history`; an old `~/.zsh_history` or `~/.zhistory`
+  is merged into it once, then moved aside.
 
 Coming: neovim.
 
