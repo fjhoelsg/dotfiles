@@ -32,7 +32,9 @@ Each role has a tag with the same name, used with `--tags` and
   group.
 - `rex`: Rex terminal config
 - `shell`: `~/.hushlogin`
-- `ssh`: SSH config, 1Password agent when running
+- `ssh`: SSH config. If this Mac has no Secure Enclave SSH key
+  (`ssh_enclave_label`), asks before creating one, then writes its stub
+  to `~/.ssh/id_ecdsa_sk` and prints the public key to add to GitHub.
 - `zsh`: zsh and login environment (`~/.profile`, `~/.zshenv`,
   `~/.config/zsh/.zshrc`)
 
@@ -47,5 +49,7 @@ Coming: neovim.
 - Container runtime: OrbStack (personal) or Rancher Desktop (work), with
   `brew install --cask orbstack` or `rancher`. Each ships its own `docker`
   CLI; `k3d` comes from the packages role.
-- SSH keys: not managed here. The SSH config uses the 1Password agent
-  when it's running, otherwise your keys in `~/.ssh`.
+- Removing a Secure Enclave SSH key: find its hex hash with
+  `sc_auth list-ctk-identities` (not `-t ssh`, whose SHA256 hash
+  `delete-ctk-identity` rejects), run `sc_auth delete-ctk-identity -h
+  <hash>`, delete `~/.ssh/id_ecdsa_sk*` and remove the key from GitHub.

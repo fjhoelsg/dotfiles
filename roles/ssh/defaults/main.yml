@@ -1,6 +1,6 @@
 ---
-# 1Password SSH agent socket, relative to $HOME (differs per OS).
-ssh_1password_socket: >-
-  {{ 'Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock'
-     if ansible_facts.os_family == 'Darwin'
-     else '.1password/agent.sock' }}
+# Label of this Mac's Secure Enclave SSH key (sc_auth -l).
+ssh_enclave_label: ssh
+
+# Apple's provider that lets ssh use Secure Enclave keys.
+ssh_sk_provider: /usr/lib/ssh-keychain.dylib

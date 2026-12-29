@@ -6,9 +6,8 @@ Include ~/.ssh/config.d/*
 
 HashKnownHosts yes
 
-# Use the 1Password agent only when 1Password is running.
-Match exec "test -S ~/'{{ ssh_1password_socket }}'"
-  IdentityAgent "~/{{ ssh_1password_socket }}"
-
 Host *
   PreferredAuthentications publickey
+  # Secure Enclave keys (~/.ssh/id_ecdsa_sk); env var is ignored by
+  # Homebrew's ssh.
+  SecurityKeyProvider {{ ssh_sk_provider }}
