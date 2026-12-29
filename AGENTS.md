@@ -15,6 +15,8 @@ current list of prompts.
 - `roles/common/`: shared task files called with `include_role` and
   `tasks_from`; not in `site.yml`. Use `move_aside` to rename files a role
   replaces.
+  Use `remind` for anything the user must do by hand: reminders are
+  printed together at the end of the run, not with `debug` mid-run.
 - `.github/workflows/`: lint, auto-merge and branch cleanup.
 
 A new role gets an entry in `site.yml` and a line in the README's roles

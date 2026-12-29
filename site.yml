@@ -39,3 +39,11 @@
       tags: [macos]
     - role: cleanup
       tags: [always]
+
+  # Runs after the roles and their handlers, so reminders come last.
+  post_tasks:
+    - name: Show reminders
+      ansible.builtin.debug:
+        msg: "{{ common_reminders }}"
+      when: common_reminders | default([]) | length > 0
+      tags: [always]

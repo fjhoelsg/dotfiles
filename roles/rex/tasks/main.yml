@@ -56,17 +56,23 @@
   when: rex_cli != ""
 
 - name: Remind to reload Rex config
-  ansible.builtin.debug:
-    msg:
-      - "Rex config not reloaded (is Rex running?). Once it is, run:"
-      - '"{{ rex_cli }}" config reload'
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: remind
+  vars:
+    common_remind: >-
+      Rex config not reloaded (is Rex running?). Once it is, run:
+      '{{ rex_cli }}' config reload
   when:
     - rex_init.changed
     - rex_reload.rc | default(0) != 0
 
 - name: Remind to install Rex
-  ansible.builtin.debug:
-    msg: >-
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: remind
+  vars:
+    common_remind: >-
       Rex isn't installed yet. Download it from
       https://www.superlogical.com/rex/download (no Homebrew cask).
   when:
