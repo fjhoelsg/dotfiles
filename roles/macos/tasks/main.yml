@@ -9,7 +9,7 @@
   loop: "{{ macos_defaults }}"
   loop_control:
     label: "{{ item.domain }} {{ item.key }}"
-  notify: Restart Dock, Finder and SystemUIServer
+  notify: Restart Dock, Finder and the menu bar
 
 - name: Read current key repeat settings
   ansible.builtin.command:
