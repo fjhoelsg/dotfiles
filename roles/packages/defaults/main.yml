@@ -32,3 +32,9 @@ packages_brew_casks:
   - font-jetbrains-mono-nerd-font
   - nikitabobko/tap/aerospace
   - rancher
+
+# AI coding tools (asked before installing; skip on the work laptop)
+packages_brew_ai_casks:
+  - claude-code
+  - codex
+  - t3-code
