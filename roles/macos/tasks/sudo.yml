@@ -1,92 +1,12 @@
 ---
 # Settings that need sudo. Off by default so nothing changes on a
-# managed (work) laptop unless you say yes (asked in ask.yml at the start
-# of the run). On no, nothing below runs, not even the read-only checks.
+# managed (work) laptop unless you say yes. ask.yml asks, checks what
+# differs and takes the password at the start of the run.
 - name: Apply settings that need sudo
   when: >-
     (macos_sudo_answer.user_input | trim | lower | default('n', true))
     in ['y', 'yes']
-  vars:
-    macos_display_sleep_wanted:
-      - {flag: -b, section: Battery Power,
-         minutes: "{{ macos_display_sleep.battery }}"}
-      - {flag: -c, section: AC Power,
-         minutes: "{{ macos_display_sleep.power }}"}
-    macos_pam_reattach: >-
-      {{ macos_brew_prefix.stdout }}/lib/pam/pam_reattach.so
-    macos_sudo_local: |
-      auth       optional       {{ macos_pam_reattach }} ignore_ssh
-      auth       sufficient     pam_tid.so
   block:
-    # The checks run as you, without sudo, so the password is asked only
-    # when something would change.
-    - name: Check the firewall state
-      ansible.builtin.command: >-
-        /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
-      register: macos_firewall
-      changed_when: false
-      check_mode: false
-
-    - name: Read display sleep settings
-      ansible.builtin.command: pmset -g custom
-      register: macos_pmset
-      changed_when: false
-      check_mode: false
-
-    # pam_reattach lets Touch ID work inside Rex's server (like tmux); it
-    # does nothing over SSH.
-    - name: Install pam_reattach
-      community.general.homebrew:
-        name: pam-reattach
-        state: present
-
-    - name: Find the Homebrew prefix
-      ansible.builtin.command: brew --prefix
-      register: macos_brew_prefix
-      changed_when: false
-      check_mode: false
-
-    # sudo_local is world-readable; a missing file just means "not set".
-    - name: Read the Touch ID settings for sudo
-      ansible.builtin.slurp:
-        src: /etc/pam.d/sudo_local
-      register: macos_sudo_local_current
-      failed_when: false
-
-    - name: Work out what needs sudo
-      ansible.builtin.set_fact:
-        macos_firewall_todo: "{{ 'enabled' not in macos_firewall.stdout }}"
-        macos_display_sleep_todo: >-
-          {%- set todo = [] -%}
-          {%- for item in macos_display_sleep_wanted -%}
-          {%- set current = macos_pmset.stdout
-             | regex_findall(item.section ~ ':[^:]*?displaysleep +([0-9]+)')
-             | first | default('') -%}
-          {%- if item.section ~ ':' in macos_pmset.stdout
-                and current != item.minutes | string -%}
-          {%- set _ = todo.append(item) -%}
-          {%- endif -%}
-          {%- endfor -%}
-          {{ todo }}
-        macos_sudo_local_todo: >-
-          {{ (macos_sudo_local_current.content | default('') | b64decode)
-             != macos_sudo_local }}
-
-    - name: Ask for the sudo password
-      ansible.builtin.pause:
-        prompt: "sudo password"
-        echo: false
-      register: macos_sudo_password
-      when: >-
-        macos_firewall_todo or macos_sudo_local_todo
-        or macos_display_sleep_todo | length > 0
-
-    - name: Use that password for sudo
-      ansible.builtin.set_fact:
-        ansible_become_password: "{{ macos_sudo_password.user_input }}"
-      no_log: true
-      when: macos_sudo_password is not skipped
-
     - name: Turn on the firewall
       ansible.builtin.command: >-
         /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
@@ -102,6 +22,13 @@
       loop: "{{ macos_display_sleep_todo }}"
       loop_control:
         label: "{{ item.section }}"
+
+    # pam_reattach lets Touch ID work inside Rex's server (like tmux); it
+    # does nothing over SSH.
+    - name: Install pam_reattach
+      community.general.homebrew:
+        name: pam-reattach
+        state: present
 
     - name: Use Touch ID for sudo
       ansible.builtin.copy:

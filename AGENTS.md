@@ -50,15 +50,16 @@ pulling the branch.
   new prompt to the README's Prompts list.
 - Prompts, and the cheap checks they depend on, live in the role's
   `tasks/ask.yml`, which `site.yml` imports in `pre_tasks` with the role's
-  tag, so every question comes before the work. Only the sudo password
-  (sudo's timeout) and the cleanup question (backups made during the run)
-  are asked later.
+  tag, so every question comes before the work, the sudo password
+  included (Ansible keeps it, so sudo's timeout doesn't matter). Only the
+  cleanup question (backups made during the run) is asked later.
 - Defaults are derived, never personal values: the current global config,
   `id -F`, the GitHub owner parsed from the origin remote.
 - Every task runs without sudo, except those in `roles/macos/tasks/sudo.yml`
   (tag `macos-sudo`), which sit behind a y/N prompt and a password prompt.
-  On no, that step reads nothing either. On yes, it checks as the user
-  first and asks for the password only when something would change.
+  Both are in `ask.yml`. On no, nothing is read either. On yes, it
+  checks as the user first and asks for the password only when something
+  would change; `sudo.yml` then only makes the changes.
   A managed laptop must be able to run the rest.
 - User data survives every run: replaced files go through `move_aside`,
   `cleanup` asks before deleting, and SSH keys are never deleted.
