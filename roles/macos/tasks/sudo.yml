@@ -3,7 +3,9 @@
 # managed (work) laptop unless you say yes.
 - name: Ask before applying settings that need sudo
   ansible.builtin.pause:
-    prompt: "Turn on the firewall and set display sleep (needs sudo)? [y/N]"
+    prompt: >-
+      Turn on the firewall, set display sleep and use Touch ID for sudo
+      (needs sudo)? [y/N]
   register: macos_sudo_answer
 
 - name: Ask for the sudo password
@@ -62,3 +64,34 @@
       (macos_pmset.stdout
        | regex_findall(item.section ~ ':[^:]*?displaysleep +([0-9]+)')
        | first | default('')) != item.minutes | string
+
+# pam_reattach lets Touch ID work inside Rex's server (like tmux); it does
+# nothing over SSH.
+- name: Install pam_reattach
+  community.general.homebrew:
+    name: pam-reattach
+    state: present
+  when: macos_sudo_password is not skipped
+
+- name: Find the Homebrew prefix
+  ansible.builtin.command: brew --prefix
+  register: macos_brew_prefix
+  changed_when: false
+  check_mode: false
+  when: macos_sudo_password is not skipped
+
+- name: Use Touch ID for sudo
+  ansible.builtin.copy:
+    dest: /etc/pam.d/sudo_local
+    content: |
+      auth       optional       {{ macos_pam_reattach }} ignore_ssh
+      auth       sufficient     pam_tid.so
+    owner: root
+    group: wheel
+    mode: "0444"
+    backup: true
+  vars:
+    macos_pam_reattach: >-
+      {{ macos_brew_prefix.stdout }}/lib/pam/pam_reattach.so
+  become: true
+  when: macos_sudo_password is not skipped
