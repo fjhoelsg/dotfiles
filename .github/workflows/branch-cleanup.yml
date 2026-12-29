@@ -1,0 +1,51 @@
+---
+name: Branch cleanup
+
+# Merges done by github-actions[bot] (auto-merge) skip "Automatically
+# delete head branches", so sweep merged PR branches here. Runs nightly
+# and on each approval, since a person's review starts workflows.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency: branch-cleanup
+
+jobs:
+  sweep:
+    if: >-
+      github.event_name != 'pull_request_review'
+      || (github.event.review.state == 'approved'
+          && github.event.pull_request.head.repo.full_name
+             == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      # Only deletes a branch if it still points at the merged PR's head
+      # and no open PR uses it.
+      - name: Delete merged PR branches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DEFAULT: ${{ github.event.repository.default_branch || 'main' }}
+        run: |
+          open=$(gh api "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq '.[] | .head.ref, .base.ref')
+          gh api "repos/$REPO/pulls?state=closed&per_page=100" \
+            --jq ".[] | select(.merged_at != null)
+              | select(.head.repo.full_name == \"$REPO\")
+              | [.head.ref, .head.sha] | @tsv" |
+          while IFS=$'\t' read -r ref sha; do
+            [ "$ref" = "$DEFAULT" ] && continue
+            grep -qxF "$ref" <<<"$open" && continue
+            cur=$(gh api "repos/$REPO/branches/$ref" --jq .commit.sha \
+              2>/dev/null) || continue
+            [ "$cur" = "$sha" ] || continue
+            echo "Deleting $ref"
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$ref"
+          done
