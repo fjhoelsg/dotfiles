@@ -86,9 +86,13 @@
   tags: [macos-sudo]
 
 - name: Remind about settings done by hand
-  ansible.builtin.debug:
-    msg:
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: remind
+  vars:
+    common_remind:
       - Key repeat changes need a log out and back in.
-      - "Lock screen right away: System Settings > Lock Screen >"
-      - "  Require password after screen saver begins or display is"
-      - "  turned off > Immediately."
+      - >-
+        Lock screen right away: System Settings > Lock Screen > Require
+        password after screen saver begins or display is turned off >
+        Immediately.

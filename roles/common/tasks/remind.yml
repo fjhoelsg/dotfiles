@@ -1,0 +1,8 @@
+---
+# Queue a reminder to print at the end of the run (see site.yml), so it
+# isn't lost among the task output.
+# Input: common_remind, a line or a list of lines.
+- name: Queue reminder for the end of the run
+  ansible.builtin.set_fact:
+    common_reminders: >-
+      {{ common_reminders | default([]) + ([common_remind] | flatten) }}

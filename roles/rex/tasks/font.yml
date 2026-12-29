@@ -68,7 +68,18 @@
     type: "{{ item.type }}"
     value: "{{ item.value }}"
   loop: "{{ rex_font_settings }}"
-  notify: Remind to restart Rex
+  register: rex_font_written
+
+- name: Remind to restart Rex
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: remind
+  vars:
+    common_remind: Restart Rex to apply the font.
+  when:
+    - rex_font_written.changed
+    - not rex_restart
+    - rex_running.stdout | default('') == "true"
 
 - name: Open Rex again
   ansible.builtin.command:
