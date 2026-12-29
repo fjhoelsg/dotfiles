@@ -41,7 +41,9 @@ Coming: neovim.
 ## Set up by hand
 
 - [Rex](https://www.superlogical.com/rex): terminal, not installable
-  with Homebrew. The rex role sets its font (`rex_font`).
+  with Homebrew. The rex role sets its font (`rex_font`) and reloads
+  `init.lua` on every run (quitting Rex keeps its server running with the
+  old config).
 - Container runtime: OrbStack (personal) or Rancher Desktop (work), with
   `brew install --cask orbstack` or `rancher`. Each ships its own `docker`
   CLI; `k3d` comes from the packages role.

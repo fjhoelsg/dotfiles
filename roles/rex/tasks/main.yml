@@ -37,11 +37,32 @@
     src: init.lua
     dest: "{{ config_home }}/rex/init.lua"
     mode: "0644"
-  notify: Reload Rex config
+  register: rex_init
 
 - name: Set Rex font (macOS)
   ansible.builtin.import_tasks: font.yml
   when: ansible_facts.os_family == "Darwin"
+
+# Rex doesn't watch init.lua, and restarting the app keeps the server
+# (and the old config) running. Reload on every run, not only after a
+# change, so a run that couldn't reach Rex is fixed by the next one.
+- name: Reload Rex config
+  ansible.builtin.shell: >-
+    {{ rex_cli | quote }} config check
+    && {{ rex_cli | quote }} config reload
+  register: rex_reload
+  changed_when: rex_reload.rc == 0 and rex_init.changed
+  failed_when: false
+  when: rex_cli != ""
+
+- name: Remind to reload Rex config
+  ansible.builtin.debug:
+    msg:
+      - "Rex config not reloaded (is Rex running?). Once it is, run:"
+      - '"{{ rex_cli }}" config reload'
+  when:
+    - rex_init.changed
+    - rex_reload.rc | default(0) != 0
 
 - name: Remind to install Rex
   ansible.builtin.debug:
