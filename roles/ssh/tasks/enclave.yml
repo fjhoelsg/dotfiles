@@ -1,0 +1,90 @@
+---
+# One non-exportable key per Mac, kept in the Secure Enclave. ssh uses it
+# through a stub file (~/.ssh/id_ecdsa_sk) that holds no secret. Keys are
+# never deleted here.
+- name: List Secure Enclave identities
+  ansible.builtin.command:
+    argv: [/usr/sbin/sc_auth, list-ctk-identities]
+  register: ssh_enclave_list
+  changed_when: false
+  check_mode: false
+
+- name: Check for the stub
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.env.HOME }}/.ssh/id_ecdsa_sk"
+  register: ssh_enclave_stub
+
+# Columns: key type, hash, protection, label, ...
+- name: Note whether this Mac has the key
+  ansible.builtin.set_fact:
+    ssh_enclave_found: >-
+      {{ ssh_enclave_list.stdout is search('(?m)^\S+ +\S+ +\S+ +'
+         ~ ssh_enclave_label | regex_escape ~ '( |$)') }}
+
+- name: Ask before creating a key
+  ansible.builtin.pause:
+    prompt: "Create a Secure Enclave SSH key (Touch ID)? [y/N]"
+  register: ssh_enclave_answer
+  when:
+    - not ssh_enclave_found | bool
+    - not ansible_check_mode
+
+- name: Create the key (touch Touch ID)
+  ansible.builtin.command:
+    argv: [/usr/sbin/sc_auth, create-ctk-identity,
+           -l, "{{ ssh_enclave_label }}", -k, p-256-ne, -t, bio]
+  changed_when: true
+  register: ssh_enclave_created
+  when:
+    - ssh_enclave_answer is not skipped
+    - ssh_enclave_answer.user_input | lower in ['y', 'yes']
+
+- name: Write the stub
+  when:
+    - ssh_enclave_found | bool or ssh_enclave_created is not skipped
+    - not ssh_enclave_stub.stat.exists
+    - not ansible_check_mode
+  block:
+    - name: Make a scratch folder
+      ansible.builtin.tempfile:
+        state: directory
+      register: ssh_enclave_tmp
+
+    # -K writes id_ecdsa_sk_rk_<label> for every key into the current
+    # folder. The askpass answers the PIN prompt with an empty PIN.
+    - name: Export the stubs (touch Touch ID)
+      ansible.builtin.command:
+        argv: [/usr/bin/ssh-keygen, -w, "{{ ssh_sk_provider }}", -K, -N, ""]
+        chdir: "{{ ssh_enclave_tmp.path }}"
+      environment:
+        SSH_ASKPASS: /usr/bin/true
+        SSH_ASKPASS_REQUIRE: force
+      changed_when: true
+
+    - name: Install the stub as ~/.ssh/id_ecdsa_sk
+      ansible.builtin.copy:
+        src: "{{ ssh_enclave_tmp.path }}/id_ecdsa_sk_rk_{{ item.from }}"
+        dest: "{{ ansible_facts.env.HOME }}/.ssh/id_ecdsa_sk{{ item.to }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - {from: "{{ ssh_enclave_label }}", to: "", mode: "0600"}
+        - {from: "{{ ssh_enclave_label }}.pub", to: .pub, mode: "0644"}
+      loop_control:
+        label: "id_ecdsa_sk{{ item.to }}"
+
+    - name: Read the public key
+      ansible.builtin.slurp:
+        src: "{{ ansible_facts.env.HOME }}/.ssh/id_ecdsa_sk.pub"
+      register: ssh_enclave_pub
+
+    - name: Remind to add the key to GitHub
+      ansible.builtin.debug:
+        msg: >-
+          Add to GitHub (Settings > SSH keys):
+          {{ ssh_enclave_pub.content | b64decode | trim }}
+  always:
+    - name: Remove the scratch folder
+      ansible.builtin.file:
+        path: "{{ ssh_enclave_tmp.path }}"
+        state: absent
+      when: ssh_enclave_tmp.path is defined
