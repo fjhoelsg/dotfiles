@@ -1,5 +1,10 @@
 # dotfiles
 
+```sh
+git clone https://github.com/fjhoelsg/dotfiles.git ~/dotfiles
+~/dotfiles/bootstrap.sh
+```
+
 Ansible-managed setup for macOS.
 
 ```sh
@@ -13,10 +18,12 @@ Ansible-managed setup for macOS.
 Edit files in this repo, then apply. Files in `~` are overwritten on apply,
 so don't edit them directly.
 
-On a fresh Mac, clone over HTTPS (there's no SSH key yet). `bootstrap.sh`
-installs Homebrew and Ansible if they're missing. Once the ssh role has
-created the key and you've added `~/.ssh/id_ecdsa_sk.pub` to GitHub
-(`gh auth login` can do that, see below), switch the remote to SSH.
+On a fresh Mac, clone over HTTPS as above (there's no SSH key yet); the
+first `git` asks to install the Command Line Tools. `bootstrap.sh` works
+from any folder and installs Homebrew and Ansible if they're missing.
+Once the ssh role has created the key and you've added
+`~/.ssh/id_ecdsa_sk.pub` to GitHub (`gh auth login` can do that, see
+below), switch the remote to SSH.
 
 ## Prompts
 
