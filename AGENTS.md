@@ -52,6 +52,8 @@ pulling the branch.
   `id -F`, the GitHub owner parsed from the origin remote.
 - Every task runs without sudo, except those in `roles/macos/tasks/sudo.yml`
   (tag `macos-sudo`), which sit behind a y/N prompt and a password prompt.
+  On no, that step reads nothing either. On yes, it checks as the user
+  first and asks for the password only when something would change.
   A managed laptop must be able to run the rest.
 - User data survives every run: replaced files go through `move_aside`,
   `cleanup` asks before deleting, and SSH keys are never deleted.

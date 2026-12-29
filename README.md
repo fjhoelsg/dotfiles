@@ -33,7 +33,8 @@ keeps the default shown in brackets, and every y/N defaults to no.
 - Git name and email, every run
 - Apps and AI coding tools, only when one is missing
 - Creating a Secure Enclave SSH key, only when this Mac has none
-- Settings that need sudo, every run (skip with `--skip-tags macos-sudo`)
+- Settings that need sudo, every run (skip with `--skip-tags macos-sudo`);
+  after a yes, the sudo password only when a setting isn't applied yet
 - Restarting Rex, only when its font changes and it's running
 - Signing in to GitHub CLI, after the playbook, only when signed out
 - Deleting old files the roles moved aside, only when there are some
