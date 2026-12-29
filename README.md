@@ -88,12 +88,12 @@ Coming: neovim.
 ## GitHub CLI sign-in
 
 `gh` API calls always use the token from `gh auth login`. git clone and
-push use the protocol chosen at sign-in, set per host, so both can live
-on one Mac:
+push use the protocol chosen at sign-in, set per host, so hosts can
+differ:
 
 ```sh
-gh auth login -h github.com -p ssh      # personal: git over SSH
-gh auth login -h <ghe-host> -p https    # work: gh as git credential helper
+gh auth login -h github.com -p ssh      # git over SSH
+gh auth login -h <ghe-host> -p https    # git over HTTPS, gh as credential helper
 ```
 
 With `-p ssh`, `gh` offers to upload any `~/.ssh/*.pub`, including
