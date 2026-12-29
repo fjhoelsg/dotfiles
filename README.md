@@ -93,7 +93,7 @@ differ:
 
 ```sh
 gh auth login -h github.com -p ssh      # git over SSH
-gh auth login -h <ghe-host> -p https    # git over HTTPS, gh as credential helper
+gh auth login -h <ghe-host> -p https    # HTTPS, gh as git credential helper
 ```
 
 With `-p ssh`, `gh` offers to upload any `~/.ssh/*.pub`, including
