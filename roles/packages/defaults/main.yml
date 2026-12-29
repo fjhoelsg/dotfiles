@@ -40,3 +40,9 @@ packages_brew_ai_casks:
   - claude-code
   - codex
   - t3-code
+
+# Container runtimes to pick from (asked unless one is installed). Each
+# ships its own docker CLI.
+packages_container_runtimes:
+  - orbstack
+  - rancher

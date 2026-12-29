@@ -54,8 +54,11 @@ Each role has a tag with the same name, used with `--tags` and
 - `packages`: CLI tools with Homebrew. It also offers to install apps
   (AeroSpace, 1Password and its CLI, JetBrains Mono Nerd Font) and
   AI coding tools (Claude Code, Codex, T3 Code), asking first for each
-  group. Casks from third-party taps (AeroSpace) are trusted one by one
-  with `brew trust --cask`, not the whole tap.
+  group. If no container runtime is installed, asks which one to
+  install: `none` (default), `orbstack` or `rancher` (Rancher Desktop).
+  Each ships its own `docker` CLI; `k3d` is in the CLI tools. Casks
+  from third-party taps (AeroSpace) are trusted one by one with
+  `brew trust --cask`, not the whole tap.
 - `rex`: Rex terminal `init.lua` and font (`rex_font`). Reloads the
   config on every run (quitting Rex keeps its server running with the
   old config).
@@ -73,9 +76,6 @@ Coming: neovim.
 
 - [Rex](https://www.superlogical.com/rex): terminal, not installable
   with Homebrew.
-- Container runtime, your pick: OrbStack or Rancher Desktop, with
-  `brew install --cask orbstack` or `rancher`. Each ships its own `docker`
-  CLI; `k3d` comes from the packages role.
 - Lock screen right away: System Settings > Lock Screen > Require
   password after screen saver begins or display is turned off >
   Immediately.
