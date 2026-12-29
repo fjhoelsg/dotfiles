@@ -1,0 +1,35 @@
+---
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main, master, rewrite]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install ansible-lint and collections
+        run: |
+          pip install ansible-lint
+          ansible-galaxy collection install community.general
+
+      # 80-column limit and style rules from .yamllint
+      - name: yamllint
+        run: yamllint --strict .
+
+      - name: ansible-lint
+        run: ansible-lint
+
+      - name: shellcheck
+        run: shellcheck bootstrap.sh
