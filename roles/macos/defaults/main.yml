@@ -11,6 +11,13 @@ macos_display_sleep:
   battery: 10
   power: 30
 
+# Key remaps for every keyboard, set with hidutil now and by a LaunchAgent
+# at each login. Codes are HID usages: 0x700000000 + the key's usage id.
+macos_key_mapping:
+  - HIDKeyboardModifierMappingSrc: 0x700000039  # Caps Lock
+    HIDKeyboardModifierMappingDst: 0x700000029  # Esc
+macos_key_mapping_label: local.keymapping
+
 # macOS settings applied with `defaults write`. Each item: domain, key,
 # type (bool, int, float, string), value and optionally host (currentHost).
 macos_defaults:

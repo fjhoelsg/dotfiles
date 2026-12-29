@@ -1,0 +1,7 @@
+---
+macos_key_mapping_json: "{{ {'UserKeyMapping': macos_key_mapping} | to_json }}"
+
+# Key codes to look for in `hidutil property --get UserKeyMapping`
+macos_key_mapping_codes: >-
+  {{ macos_key_mapping | map('dict2items') | flatten
+     | map(attribute='value') | map('string') | list }}
