@@ -13,6 +13,22 @@ Ansible-managed setup for macOS.
 Edit files in this repo, then apply. Files in `~` are overwritten on apply,
 so don't edit them directly.
 
+On a fresh Mac, clone over HTTPS (there's no SSH key yet). `bootstrap.sh`
+installs Homebrew and Ansible if they're missing. Once the ssh role has
+printed the new key and it's on GitHub, switch the remote to SSH.
+
+## Prompts
+
+Nothing per machine is stored in the repo; a run asks instead. Enter
+keeps the default shown in brackets, and every y/N defaults to no.
+
+- Git name and email, every run
+- Apps and AI coding tools, only when one is missing
+- Creating a Secure Enclave SSH key, only when this Mac has none
+- Settings that need sudo, every run (or skip with `macos-sudo`)
+- Restarting Rex, only when its font changes and it's running
+- Deleting old files the roles moved aside, only when there are some
+
 ## Roles
 
 Each role has a tag with the same name, used with `--tags` and
@@ -21,20 +37,31 @@ Each role has a tag with the same name, used with `--tags` and
 - `cleanup`: runs after every apply; lists old files the roles moved
   aside (`*.bak-<timestamp>` in `~` and `~/.config`) and asks whether to
   delete them
-- `git`: git config, global ignore and attributes
-- `macos`: macOS system settings (macOS only). The firewall step asks
-  before using sudo; its tag is `macos-sudo`.
-- `mise`: installs mise (its own installer, for `self-update`), its
-  global config and global tools (latest kubectl, oc, Python, Terraform)
+- `git`: git config, global ignore and attributes in `~/.config/git`.
+  Name and email default to the current global config, else the macOS
+  account's full name and the GitHub noreply address of this repo's
+  owner.
+- `macos`: macOS system settings, Caps Lock as Esc on every keyboard
+  (also set again at login by a LaunchAgent). The sudo step turns on the
+  firewall, sets display sleep and enables Touch ID for sudo (also inside
+  Rex, with `pam_reattach`); its tag is `macos-sudo`.
+- `mise`: installs mise (its own installer, so it can update itself), its
+  global config and global tools (latest kubectl, oc, Python, Terraform).
+  mise updates itself automatically; `brew upgrade` also upgrades the
+  global tools.
 - `packages`: CLI tools with Homebrew. It also offers to install apps
-  (AeroSpace, 1Password, JetBrains Mono Nerd Font) and
+  (AeroSpace, 1Password and its CLI, JetBrains Mono Nerd Font) and
   AI coding tools (Claude Code, Codex, T3 Code), asking first for each
-  group.
-- `rex`: Rex terminal config
+  group. Casks from third-party taps (AeroSpace) are trusted one by one
+  with `brew trust --cask`, not the whole tap.
+- `rex`: Rex terminal `init.lua` and font (`rex_font`). Reloads the
+  config on every run (quitting Rex keeps its server running with the
+  old config).
 - `shell`: `~/.hushlogin`
-- `ssh`: SSH config. If this Mac has no Secure Enclave SSH key
-  (`ssh_enclave_label`), asks before creating one, then writes its stub
-  to `~/.ssh/id_ecdsa_sk` and prints the public key to add to GitHub.
+- `ssh`: SSH config; machine-local hosts go in `~/.ssh/config.d/`. If
+  this Mac has no Secure Enclave SSH key (`ssh_enclave_label`), asks
+  before creating one, then writes its stub to `~/.ssh/id_ecdsa_sk` and
+  prints the public key to add to GitHub.
 - `zsh`: zsh and login environment (`~/.profile`, `~/.zshenv`,
   `~/.config/zsh/.zshrc`)
 
@@ -43,13 +70,24 @@ Coming: neovim.
 ## Set up by hand
 
 - [Rex](https://www.superlogical.com/rex): terminal, not installable
-  with Homebrew. The rex role sets its font (`rex_font`) and reloads
-  `init.lua` on every run (quitting Rex keeps its server running with the
-  old config).
+  with Homebrew.
 - Container runtime: OrbStack (personal) or Rancher Desktop (work), with
   `brew install --cask orbstack` or `rancher`. Each ships its own `docker`
   CLI; `k3d` comes from the packages role.
+- Lock screen right away: System Settings > Lock Screen > Require
+  password after screen saver begins or display is turned off >
+  Immediately.
+- Key repeat changes need a log out and back in.
 - Removing a Secure Enclave SSH key: find its hex hash with
   `sc_auth list-ctk-identities` (not `-t ssh`, whose SHA256 hash
   `delete-ctk-identity` rejects), run `sc_auth delete-ctk-identity -h
   <hash>`, delete `~/.ssh/id_ecdsa_sk*` and remove the key from GitHub.
+
+## Lint
+
+Pull requests run yamllint (80 columns, `.yamllint`), ansible-lint and
+shellcheck. Locally:
+
+```sh
+yamllint --strict . && ansible-lint && shellcheck bootstrap.sh
+```
