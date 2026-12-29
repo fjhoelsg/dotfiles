@@ -6,6 +6,9 @@
     type: "{{ item.type }}"
     value: "{{ item.value }}"
     host: "{{ item.host | default(omit) }}"
+    # macOS may store a setting as another type (e.g. a bool as int 0);
+    # overwrite it instead of failing.
+    check_type: false
   loop: "{{ macos_defaults }}"
   loop_control:
     label: "{{ item.domain }} {{ item.key }}"
