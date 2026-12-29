@@ -73,3 +73,39 @@
   when:
     - packages_ai_missing | length > 0
     - packages_ai_answer.user_input | default('') | lower in ['y', 'yes']
+
+- name: Note whether a container runtime is installed
+  ansible.builtin.set_fact:
+    packages_runtime_found: >-
+      {{ packages_container_runtimes
+         | select('in', packages_casks_installed.stdout_lines)
+         | list | length > 0 }}
+
+- name: Ask which container runtime to install
+  ansible.builtin.pause:
+    prompt: >-
+      Container runtime
+      ({{ (['none'] + packages_container_runtimes) | join('/') }}) [none]
+  register: packages_runtime_answer
+  when: not packages_runtime_found | bool
+
+- name: Note the chosen container runtime
+  ansible.builtin.set_fact:
+    packages_runtime: >-
+      {{ packages_runtime_answer.user_input | default('') | trim | lower
+         | default('none', true) }}
+
+- name: Check the container runtime answer
+  ansible.builtin.assert:
+    that: >-
+      packages_runtime in ['none'] + packages_container_runtimes
+    fail_msg: >-
+      Unknown container runtime '{{ packages_runtime }}'. Pick none or
+      {{ packages_container_runtimes | join(' or ') }}.
+    quiet: true
+
+- name: Install the container runtime
+  community.general.homebrew_cask:
+    name: "{{ packages_runtime }}"
+    state: present
+  when: packages_runtime != 'none'
