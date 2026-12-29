@@ -1,14 +1,21 @@
 ---
-# Rex doesn't watch its config file, so reload it after a change.
-# Non-fatal (shown in red, but the run continues): Rex may not be
-# running yet.
+# Rex doesn't watch its config file, and restarting the app keeps the
+# server (and the old config) running, so reload it after a change.
 - name: Reload Rex config
   ansible.builtin.shell: >-
     {{ rex_cli | quote }} config check
     && {{ rex_cli | quote }} config reload
   when: rex_cli != ""
-  ignore_errors: true  # noqa: ignore-errors
-  changed_when: true
+  register: rex_reload
+  failed_when: false
+  changed_when: rex_reload.rc == 0
+
+- name: Remind to reload Rex config
+  ansible.builtin.debug:
+    msg:
+      - "Rex config not reloaded (is Rex running?). Once it is, run:"
+      - '"{{ rex_cli }}" config reload'
+  when: rex_reload.rc | default(0) != 0
 
 - name: Remind to restart Rex
   ansible.builtin.debug:

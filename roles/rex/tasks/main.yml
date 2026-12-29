@@ -37,7 +37,9 @@
     src: init.lua
     dest: "{{ config_home }}/rex/init.lua"
     mode: "0644"
-  notify: Reload Rex config
+  notify:
+    - Reload Rex config
+    - Remind to reload Rex config
 
 - name: Set Rex font (macOS)
   ansible.builtin.import_tasks: font.yml
