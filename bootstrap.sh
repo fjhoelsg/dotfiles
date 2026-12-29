@@ -32,4 +32,12 @@ if ! command -v ansible-playbook >/dev/null 2>&1; then
 fi
 
 echo "==> Applying dotfiles"
-exec ansible-playbook site.yml "$@"
+ansible-playbook site.yml "$@"
+
+if command -v gh >/dev/null 2>&1 && [ -t 0 ] \
+  && ! gh auth status >/dev/null 2>&1; then
+  read -r -p "Sign in to GitHub CLI? [y/N] " answer
+  case "$answer" in
+    [yY]*) gh auth login ;;
+  esac
+fi

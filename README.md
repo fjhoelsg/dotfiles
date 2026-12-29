@@ -15,8 +15,8 @@ so don't edit them directly.
 
 On a fresh Mac, clone over HTTPS (there's no SSH key yet). `bootstrap.sh`
 installs Homebrew and Ansible if they're missing. Once the ssh role has
-created the key and you've added `~/.ssh/id_ecdsa_sk.pub` to GitHub,
-switch the remote to SSH.
+created the key and you've added `~/.ssh/id_ecdsa_sk.pub` to GitHub
+(`gh auth login` can do that, see below), switch the remote to SSH.
 
 ## Prompts
 
@@ -28,6 +28,7 @@ keeps the default shown in brackets, and every y/N defaults to no.
 - Creating a Secure Enclave SSH key, only when this Mac has none
 - Settings that need sudo, every run (skip with `--skip-tags macos-sudo`)
 - Restarting Rex, only when its font changes and it's running
+- Signing in to GitHub CLI, after the playbook, only when signed out
 - Deleting old files the roles moved aside, only when there are some
 
 ## Roles
@@ -72,7 +73,7 @@ Coming: neovim.
 
 - [Rex](https://www.superlogical.com/rex): terminal, not installable
   with Homebrew.
-- Container runtime: OrbStack (personal) or Rancher Desktop (work), with
+- Container runtime, your pick: OrbStack or Rancher Desktop, with
   `brew install --cask orbstack` or `rancher`. Each ships its own `docker`
   CLI; `k3d` comes from the packages role.
 - Lock screen right away: System Settings > Lock Screen > Require
@@ -84,6 +85,13 @@ Coming: neovim.
   `delete-ctk-identity` rejects), run `sc_auth delete-ctk-identity -h
   <hash>`, delete `~/.ssh/id_ecdsa_sk*` and remove the public key
   wherever you added it.
+
+## GitHub CLI sign-in
+
+When `gh` is signed out, `bootstrap.sh` offers to run `gh auth login`
+after the playbook. If you pick SSH for git, `gh` offers to upload any
+`~/.ssh/*.pub`, including `id_ecdsa_sk.pub`; pick Skip if the key is
+already there.
 
 ## Lint
 
