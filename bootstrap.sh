@@ -31,8 +31,25 @@ if ! command -v ansible-playbook >/dev/null 2>&1; then
   install_ansible
 fi
 
+print_reminders() {
+  local bold="" reset=""
+  if [ -t 1 ]; then
+    bold=$(tput bold) reset=$(tput sgr0)
+  fi
+  echo
+  echo "╭───────────╮"
+  echo "│ ${bold}Reminders${reset} │"
+  echo "╰───────────╯"
+  while IFS= read -r line; do
+    echo "  • $line"
+  done <"$1"
+}
+
 echo "==> Applying dotfiles"
-ansible-playbook site.yml "$@"
+# The playbook writes its reminders here, so they print after the recap.
+reminders_file=$(mktemp)
+trap 'rm -f "$reminders_file"' EXIT
+ansible-playbook site.yml -e "reminders_file=$reminders_file" "$@"
 
 if command -v gh >/dev/null 2>&1 && [ -t 0 ] \
   && ! gh auth status >/dev/null 2>&1; then
@@ -40,4 +57,8 @@ if command -v gh >/dev/null 2>&1 && [ -t 0 ] \
   case "$answer" in
     [yY]*) gh auth login ;;
   esac
+fi
+
+if [ -s "$reminders_file" ]; then
+  print_reminders "$reminders_file"
 fi
