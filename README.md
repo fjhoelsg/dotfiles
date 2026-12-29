@@ -15,7 +15,8 @@ so don't edit them directly.
 
 On a fresh Mac, clone over HTTPS (there's no SSH key yet). `bootstrap.sh`
 installs Homebrew and Ansible if they're missing. Once the ssh role has
-printed the new key and it's on GitHub, switch the remote to SSH.
+created the key and you've added `~/.ssh/id_ecdsa_sk.pub` to GitHub,
+switch the remote to SSH.
 
 ## Prompts
 
@@ -60,8 +61,8 @@ Each role has a tag with the same name, used with `--tags` and
 - `shell`: `~/.hushlogin`
 - `ssh`: SSH config; machine-local hosts go in `~/.ssh/config.d/`. If
   this Mac has no Secure Enclave SSH key (`ssh_enclave_label`), asks
-  before creating one, then writes its stub to `~/.ssh/id_ecdsa_sk` and
-  prints the public key to add to GitHub.
+  before creating one, then writes its stub to `~/.ssh/id_ecdsa_sk`
+  (public key in `id_ecdsa_sk.pub`).
 - `zsh`: zsh and login environment (`~/.profile`, `~/.zshenv`,
   `~/.config/zsh/.zshrc`)
 
@@ -81,7 +82,8 @@ Coming: neovim.
 - Removing a Secure Enclave SSH key: find its hex hash with
   `sc_auth list-ctk-identities` (not `-t ssh`, whose SHA256 hash
   `delete-ctk-identity` rejects), run `sc_auth delete-ctk-identity -h
-  <hash>`, delete `~/.ssh/id_ecdsa_sk*` and remove the key from GitHub.
+  <hash>`, delete `~/.ssh/id_ecdsa_sk*` and remove the public key
+  wherever you added it.
 
 ## Lint
 
