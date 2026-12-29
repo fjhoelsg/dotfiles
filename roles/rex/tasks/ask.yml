@@ -1,0 +1,37 @@
+---
+# Asked at the start of the run; font.yml uses rex_restart.
+- name: Check whether the Rex font settings would change
+  community.general.osx_defaults:
+    domain: "{{ rex_bundle_id }}"
+    key: "{{ item.key }}"
+    type: "{{ item.type }}"
+    value: "{{ item.value }}"
+  loop: "{{ rex_font_settings }}"
+  check_mode: true
+  register: rex_font_check
+
+- name: Check whether Rex is running
+  ansible.builtin.command:
+    argv:
+      - osascript
+      - -e
+      - application id "{{ rex_bundle_id }}" is running
+  register: rex_running
+  changed_when: false
+  check_mode: false
+  when: rex_font_check is changed  # noqa: no-handler
+
+- name: Ask to restart Rex
+  ansible.builtin.pause:
+    prompt: Restart Rex to apply the font? [y/N]
+  register: rex_restart_answer
+  when:
+    - rex_font_check is changed
+    - rex_running.stdout | default('') == "true"
+    - not ansible_check_mode
+
+- name: Decide whether to restart Rex
+  ansible.builtin.set_fact:
+    rex_restart: >-
+      {{ rex_restart_answer.user_input | default('') | trim | lower
+         in ['y', 'yes'] }}

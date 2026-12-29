@@ -1,14 +1,7 @@
 ---
 # Settings that need sudo. Off by default so nothing changes on a
-# managed (work) laptop unless you say yes. On no, nothing below runs, not
-# even the read-only checks.
-- name: Ask before applying settings that need sudo
-  ansible.builtin.pause:
-    prompt: >-
-      Turn on the firewall, set display sleep and use Touch ID for sudo
-      (needs sudo)? [y/N]
-  register: macos_sudo_answer
-
+# managed (work) laptop unless you say yes (asked in ask.yml at the start
+# of the run). On no, nothing below runs, not even the read-only checks.
 - name: Apply settings that need sudo
   when: >-
     (macos_sudo_answer.user_input | trim | lower | default('n', true))

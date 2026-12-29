@@ -9,9 +9,9 @@ current list of prompts.
 
 - `site.yml`: the role list, each with a tag of the same name, and the
   shared `config_home` var (XDG). `cleanup` runs last, tagged `always`.
-- `roles/<tool>/`: `defaults/`, `tasks/`, `files/`, `templates/`,
-  `handlers/` as needed. Role variables carry the role name as prefix
-  (`git_name`, `packages_brew`).
+- `roles/<tool>/`: `defaults/`, `tasks/` (`ask.yml` for its prompts),
+  `files/`, `templates/`, `handlers/` as needed. Role variables carry the
+  role name as prefix (`git_name`, `packages_brew`).
 - `roles/common/`: shared task files called with `include_role` and
   `tasks_from`; not in `site.yml`. Use `move_aside` to rename files a role
   replaces.
@@ -48,6 +48,11 @@ pulling the branch.
   Ask only when there's something to do (a missing cask, no key yet).
   Read answers with `| trim | lower | default(<default>, true)`. Add each
   new prompt to the README's Prompts list.
+- Prompts, and the cheap checks they depend on, live in the role's
+  `tasks/ask.yml`, which `site.yml` imports in `pre_tasks` with the role's
+  tag, so every question comes before the work. Only the sudo password
+  (sudo's timeout) and the cleanup question (backups made during the run)
+  are asked later.
 - Defaults are derived, never personal values: the current global config,
   `id -F`, the GitHub owner parsed from the origin remote.
 - Every task runs without sudo, except those in `roles/macos/tasks/sudo.yml`

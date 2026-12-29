@@ -20,6 +20,25 @@
         quiet: true
       tags: [always]
 
+    # Every question comes first, so the rest of the run needs no input
+    # (except the sudo password, which sudo can't keep for long). Each
+    # one carries its role's tag, so --tags git asks only the git ones.
+    - name: Ask the packages questions
+      ansible.builtin.import_role: {name: packages, tasks_from: ask}
+      tags: [packages]
+    - name: Ask the ssh questions
+      ansible.builtin.import_role: {name: ssh, tasks_from: ask}
+      tags: [ssh]
+    - name: Ask the git questions
+      ansible.builtin.import_role: {name: git, tasks_from: ask}
+      tags: [git]
+    - name: Ask the rex questions
+      ansible.builtin.import_role: {name: rex, tasks_from: ask}
+      tags: [rex]
+    - name: Ask the macos questions
+      ansible.builtin.import_role: {name: macos, tasks_from: ask}
+      tags: [macos, macos-sudo]
+
   roles:
     - role: packages
       tags: [packages]

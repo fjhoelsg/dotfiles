@@ -1,0 +1,8 @@
+---
+# The sudo step (sudo.yml) runs only after a yes.
+- name: Ask before applying settings that need sudo
+  ansible.builtin.pause:
+    prompt: >-
+      Turn on the firewall, set display sleep and use Touch ID for sudo
+      (needs sudo)? [y/N]
+  register: macos_sudo_answer
