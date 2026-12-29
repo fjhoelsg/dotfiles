@@ -34,6 +34,14 @@
     - packages_casks_missing | length > 0
     - packages_casks_answer.user_input | default('') | lower in ['y', 'yes']
 
+# Newer Homebrew ignores third-party taps until trusted. Trust only the
+# casks we list, not everything the tap may ship later.
+- name: Trust casks from third-party taps
+  ansible.builtin.command: brew trust --cask {{ item }}
+  loop: "{{ packages_brew_casks | select('search', '/') | list }}"
+  register: packages_trust
+  changed_when: "'Already trusted' not in packages_trust.stdout"
+
 # --adopt takes over apps that were installed by hand.
 - name: Install apps
   community.general.homebrew_cask:
