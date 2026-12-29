@@ -44,5 +44,11 @@ rex.bind("ctrl+b>j", focus("down"))
 rex.bind("ctrl+b>k", focus("up"))
 rex.bind("ctrl+b>l", focus("right"))
 
+-- Resize panes with Ctrl + vim keys, 5 cells at a time
+rex.bind("ctrl+b>ctrl+h", "pane.resize", { direction = "left", amount = 5 })
+rex.bind("ctrl+b>ctrl+j", "pane.resize", { direction = "down", amount = 5 })
+rex.bind("ctrl+b>ctrl+k", "pane.resize", { direction = "up", amount = 5 })
+rex.bind("ctrl+b>ctrl+l", "pane.resize", { direction = "right", amount = 5 })
+
 -- Press Ctrl+B twice to send one Ctrl+B to the program (e.g. page up in Neovim)
 rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
