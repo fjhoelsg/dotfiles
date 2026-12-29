@@ -3,6 +3,7 @@
 
 [settings]
 idiomatic_version_file_enable_tools = ["node", "python", "terraform"]
+self_update.auto = true
 
 [tools]
 # Projects pin their own versions (mise.toml, .python-version,
