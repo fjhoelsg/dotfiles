@@ -1,12 +1,13 @@
 ---
 name: Auto-merge
 
-# pull_request_target runs this file from main, never the PR's copy, and
-# the job never checks out PR code. Auto-merge still waits for the
-# ruleset on main: Code Owner approval and the lint check.
+# Plain pull_request, since GitHub blocks pull_request_target on public
+# repos by default. Fork PRs get a read-only token, so only branches
+# pushed to this repo can enable auto-merge. Auto-merge still waits for
+# the ruleset on main: Code Owner approval and the lint check.
 on:
-  pull_request_target:
-    types: [opened, reopened]
+  pull_request:
+    types: [opened, reopened, synchronize]
 
 permissions:
   contents: write
