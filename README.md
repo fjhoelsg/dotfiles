@@ -75,8 +75,9 @@ Each role has a tag with the same name, used with `--tags` and
   `brew trust --cask`, not the whole tap.
 - `rex`: Rex terminal `init.lua` (tmux-style bindings, prefix Ctrl+B;
   resize mode: Ctrl+B r, then h/j/k/l, Escape or Enter to leave; copy
-  mode: Ctrl+B [) and font (`rex_font`). Reloads the config on every run
-  (quitting Rex keeps its server running with the old config).
+  mode: Ctrl+B [, h/j/k/l to move, v to select, y to yank; Ctrl+B ] to
+  paste) and font (`rex_font`). Reloads the config on every run (quitting
+  Rex keeps its server running with the old config).
 - `shell`: `~/.hushlogin`
 - `ssh`: SSH config; machine-local hosts go in `~/.ssh/config.d/`. If
   this Mac has no Secure Enclave SSH key (`ssh_enclave_label`), asks
