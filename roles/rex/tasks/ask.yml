@@ -23,7 +23,7 @@
 
 - name: Ask to restart Rex
   ansible.builtin.pause:
-    prompt: Restart Rex to apply the font? [y/N]
+    prompt: "{{ input_needed }}Restart Rex to apply the font? [y/N]"
   register: rex_restart_answer
   when:
     - rex_font_check is changed

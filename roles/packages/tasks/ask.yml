@@ -17,7 +17,7 @@
 - name: Ask before installing apps
   ansible.builtin.pause:
     prompt: >-
-      Install these apps with Homebrew:
+      {{ input_needed }}Install these apps with Homebrew:
       {{ packages_casks_missing | join(', ') }}? [y/N]
   register: packages_casks_answer
   when: packages_casks_missing | length > 0
@@ -32,7 +32,8 @@
 - name: Ask before installing AI coding tools
   ansible.builtin.pause:
     prompt: >-
-      Install AI coding tools: {{ packages_ai_missing | join(', ') }}? [y/N]
+      {{ input_needed }}Install AI coding tools:
+      {{ packages_ai_missing | join(', ') }}? [y/N]
   register: packages_ai_answer
   when: packages_ai_missing | length > 0
 
@@ -46,7 +47,7 @@
 - name: Ask which container runtime to install
   ansible.builtin.pause:
     prompt: >-
-      Container runtime
+      {{ input_needed }}Container runtime
       ({{ (['none'] + packages_container_runtimes) | join('/') }}) [none]
   register: packages_runtime_answer
   when: not packages_runtime_found | bool

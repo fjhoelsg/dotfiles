@@ -48,6 +48,9 @@ pulling the branch.
   Ask only when there's something to do (a missing cask, no key yet).
   Read answers with `| trim | lower | default(<default>, true)`. Add each
   new prompt to the README's Prompts list.
+- Every prompt starts with `{{ input_needed }}` (`site.yml`), which rings
+  the bell and prints a bold `>> Input needed:` line, so it isn't missed
+  after the task output. `bootstrap.sh` has a function of the same name.
 - Prompts, and the cheap checks they depend on, live in the role's
   `tasks/ask.yml`, which `site.yml` imports in `pre_tasks` with the role's
   tag, so every question comes before the work, the sudo password

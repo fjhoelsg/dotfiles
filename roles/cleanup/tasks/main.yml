@@ -25,7 +25,7 @@
 - name: Ask whether to delete the backups
   ansible.builtin.pause:
     prompt: |-
-      Backups of old files no longer used:
+      {{ input_needed }}Backups of old files no longer used:
       {% for f in cleanup_backups.files | map(attribute='path') | sort %}
         {{ f }}
       {% endfor %}
