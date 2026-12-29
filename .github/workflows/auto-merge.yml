@@ -1,0 +1,25 @@
+name: Auto-merge
+
+# pull_request_target runs this file from main, never the PR's copy, and
+# the job never checks out PR code. Auto-merge still waits for the
+# ruleset on main: Code Owner approval and the lint check.
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  enable:
+    if: >-
+      github.event.pull_request.user.login == 'fjhoelsg-bot'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable auto-merge
+        run: gh pr merge --auto --rebase "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
