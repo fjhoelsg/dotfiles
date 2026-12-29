@@ -5,6 +5,7 @@
     key: "{{ item.key }}"
     type: "{{ item.type }}"
     value: "{{ item.value }}"
+    host: "{{ item.host | default(omit) }}"
   loop: "{{ macos_defaults }}"
   loop_control:
     label: "{{ item.domain }} {{ item.key }}"
@@ -60,4 +61,5 @@
       - "Caps Lock to Esc: System Settings > Keyboard > Keyboard"
       - "  Shortcuts > Modifier Keys (once per keyboard)."
       - "Lock screen right away: System Settings > Lock Screen >"
-      - "  Require password after screen saver begins > Immediately."
+      - "  Require password after screen saver begins or display is"
+      - "  turned off > Immediately."

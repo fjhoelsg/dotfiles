@@ -3,7 +3,7 @@
 # managed (work) laptop unless you say yes.
 - name: Ask before applying settings that need sudo
   ansible.builtin.pause:
-    prompt: "Turn on the firewall (needs sudo)? [y/N]"
+    prompt: "Turn on the firewall and set display sleep (needs sudo)? [y/N]"
   register: macos_sudo_answer
 
 - name: Ask for the sudo password
@@ -35,3 +35,30 @@
   when:
     - macos_sudo_password is not skipped
     - "'enabled' not in macos_firewall.stdout"
+
+- name: Read display sleep settings
+  ansible.builtin.command: pmset -g custom
+  register: macos_pmset
+  changed_when: false
+  check_mode: false
+  when: macos_sudo_password is not skipped
+
+- name: Set display sleep
+  ansible.builtin.command:
+    argv: [pmset, "{{ item.flag }}", displaysleep, "{{ item.minutes }}"]
+  become: true
+  changed_when: true
+  loop:
+    - {flag: -b, section: Battery Power,
+       minutes: "{{ macos_display_sleep.battery }}"}
+    - {flag: -c, section: AC Power,
+       minutes: "{{ macos_display_sleep.power }}"}
+  loop_control:
+    label: "{{ item.section }}"
+  when:
+    - macos_sudo_password is not skipped
+    - item.section ~ ':' in macos_pmset.stdout
+    - >-
+      (macos_pmset.stdout
+       | regex_findall(item.section ~ ':[^:]*?displaysleep +([0-9]+)')
+       | first | default('')) != item.minutes | string
