@@ -5,3 +5,14 @@ macos_key_mapping_json: "{{ {'UserKeyMapping': macos_key_mapping} | to_json }}"
 macos_key_mapping_codes: >-
   {{ macos_key_mapping | map('dict2items') | flatten
      | map(attribute='value') | map('string') | list }}
+
+# Used by the sudo checks in ask.yml and the changes in sudo.yml
+macos_display_sleep_wanted:
+  - {flag: -b, section: Battery Power,
+     minutes: "{{ macos_display_sleep.battery }}"}
+  - {flag: -c, section: AC Power,
+     minutes: "{{ macos_display_sleep.power }}"}
+macos_pam_reattach: "{{ macos_brew_prefix.stdout }}/lib/pam/pam_reattach.so"
+macos_sudo_local: |
+  auth       optional       {{ macos_pam_reattach }} ignore_ssh
+  auth       sufficient     pam_tid.so

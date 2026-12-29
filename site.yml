@@ -20,9 +20,9 @@
         quiet: true
       tags: [always]
 
-    # Every question comes first, so the rest of the run needs no input
-    # (except the sudo password, which sudo can't keep for long). Each
-    # one carries its role's tag, so --tags git asks only the git ones.
+    # Every question comes first, the sudo password too, so the rest of
+    # the run needs no input. Each one carries its role's tag, so
+    # --tags git asks only the git ones.
     - name: Ask the packages questions
       ansible.builtin.import_role: {name: packages, tasks_from: ask}
       tags: [packages]
