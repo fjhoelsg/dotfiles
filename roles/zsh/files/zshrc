@@ -39,7 +39,7 @@ setopt NO_FLOW_CONTROL
 #---------------------------------------------------------------------
 
 # A command starting with a space never reaches the history file. It stays in
-# Up/Down until the next command runs, on purpose, so a typo can be fixed.
+# the session's history until the next command runs, so a typo can be fixed.
 HISTFILE="${ZSH_STATE_DIR}/history"
 HISTSIZE=1000000
 SAVEHIST=1000000
