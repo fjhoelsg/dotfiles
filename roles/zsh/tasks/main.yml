@@ -23,23 +23,40 @@
   loop_control:
     label: "{{ item.dest }}"
 
-# Keep the old history: copy it once to the new location.
+# Keep the old history: put it in front of the new one, oldest file
+# first. Runs once, since the old files are moved aside below.
 - name: Check for old zsh history
   ansible.builtin.stat:
-    path: "{{ ansible_facts.env.HOME }}/.zhistory"
+    path: "{{ ansible_facts.env.HOME }}/{{ item }}"
+  loop:
+    - .zsh_history
+    - .zhistory
   register: zsh_old_history
 
-- name: Copy old zsh history to the new location
-  ansible.builtin.copy:
-    src: "{{ ansible_facts.env.HOME }}/.zhistory"
-    dest: "{{ ansible_facts.env.HOME }}/.local/state/zsh/history"
-    remote_src: true
-    force: false
-    mode: "0600"
-  # In --check the state directory isn't really created, so skip it.
-  when:
-    - zsh_old_history.stat.exists
-    - not (ansible_check_mode and zsh_dirs is changed)
+- name: Merge old zsh history into the new one
+  ansible.builtin.command:
+    argv: >-
+      {{ ['sh', '-c', zsh_merge_script, 'sh', zsh_history]
+      + zsh_old_history_files }}
+  vars:
+    zsh_history: "{{ ansible_facts.env.HOME }}/.local/state/zsh/history"
+    zsh_old_history_files: >-
+      {{ zsh_old_history.results | selectattr('stat.exists')
+      | sort(attribute='stat.mtime') | map(attribute='stat.path') | list }}
+    zsh_merge_script: |
+      set -eu
+      new=$1
+      shift
+      tmp=$(mktemp "$new.XXXXXX")
+      for f in "$@" "$new"; do
+        [ -f "$f" ] || continue
+        cat "$f"
+        # Entries end with a newline; don't glue two files' lines.
+        [ -z "$(tail -c 1 "$f")" ] || echo
+      done >"$tmp"
+      mv "$tmp" "$new"
+  when: zsh_old_history_files | length > 0
+  changed_when: true
 
 # With ZDOTDIR set, zsh no longer reads these.
 - name: Move old zsh files aside
@@ -52,6 +69,7 @@
       - "{{ ansible_facts.env.HOME }}/.zprofile"
       - "{{ ansible_facts.env.HOME }}/.zlogin"
       - "{{ ansible_facts.env.HOME }}/.zlogout"
+      - "{{ ansible_facts.env.HOME }}/.zsh_history"
       - "{{ ansible_facts.env.HOME }}/.zhistory"
       - "{{ ansible_facts.env.HOME }}/.zcompdump"
       - "{{ ansible_facts.env.HOME }}/.zsh"
