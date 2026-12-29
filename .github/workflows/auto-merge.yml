@@ -1,3 +1,4 @@
+---
 name: Auto-merge
 
 # pull_request_target runs this file from main, never the PR's copy, and
