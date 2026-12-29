@@ -20,10 +20,10 @@ jobs:
         with:
           python-version: "3.x"
 
+      # The ansible package bundles community.general, so this doesn't
+      # depend on Ansible Galaxy being up.
       - name: Install ansible-lint and collections
-        run: |
-          pip install ansible-lint
-          ansible-galaxy collection install community.general
+        run: pip install ansible ansible-lint
 
       # 80-column limit and style rules from .yamllint
       - name: yamllint
