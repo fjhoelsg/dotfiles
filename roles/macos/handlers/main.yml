@@ -1,6 +1,6 @@
 ---
 # Apps cache their settings, so restart them to pick up changes.
-- name: Restart Dock, Finder and SystemUIServer
-  ansible.builtin.command: killall Dock Finder SystemUIServer
+- name: Restart Dock, Finder and the menu bar
+  ansible.builtin.command: killall Dock Finder SystemUIServer ControlCenter
   failed_when: false
   changed_when: true
