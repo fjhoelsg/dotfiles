@@ -175,6 +175,14 @@ if (( $+commands[brew] )); then
       mise prune --yes
     fi
 
+    if (( $+commands[ibmcloud] )); then
+      # No -f: forcing the update needs root, so it asks before updating
+      print "\nUpdating IBM Cloud CLI..."
+      ibmcloud update
+      print "\nUpdating IBM Cloud CLI plugins..."
+      ibmcloud plugin update --all
+    fi
+
     return "${brew_status}"
   }
 fi

@@ -75,7 +75,8 @@ Each role has a tag with the same name, used with `--tags` and
   before creating one, then writes its stub to `~/.ssh/id_ecdsa_sk`
   (public key in `id_ecdsa_sk.pub`).
 - `zsh`: zsh and login environment (`~/.profile`, `~/.zshenv`,
-  `~/.config/zsh/.zshrc`)
+  `~/.config/zsh/.zshrc`). If the IBM Cloud CLI is installed,
+  `brew upgrade` also updates it and its plugins.
 
 Coming: neovim.
 
