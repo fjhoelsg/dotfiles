@@ -79,14 +79,10 @@ Each role has a tag with the same name, used with `--tags` and
 
 Coming: neovim.
 
-## Set up by hand
+## Manual steps
 
-- [Rex](https://www.superlogical.com/rex): terminal, not installable
-  with Homebrew.
-- Lock screen right away: System Settings > Lock Screen > Require
-  password after screen saver begins or display is turned off >
-  Immediately.
-- Key repeat changes need a log out and back in.
+Anything that needs a manual step shows up in the Reminders box at the
+end of the run.
 
 ## Removing the SSH key
 
