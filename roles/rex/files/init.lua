@@ -61,8 +61,11 @@ rex.bind("resize/l", "pane.resize", { direction = "right", amount = 5 })
 rex.bind("resize/escape", "client.mode.exit")
 rex.bind("resize/enter", "client.mode.exit")
 
--- Copy mode, as tmux's Ctrl+B [. Yanking copies to the clipboard.
+-- Copy and paste, as in tmux: Ctrl+B [ enters copy mode, h/j/k/l move,
+-- v starts a selection, y yanks to the clipboard and leaves, and
+-- Ctrl+B ] pastes the clipboard (same as Cmd+V)
 rex.bind("ctrl+b>[", "pane.copy_mode.enter")
+rex.bind("ctrl+b>]", "pane.paste")
 
 -- Press Ctrl+B twice to send one Ctrl+B to the program (e.g. page up in Neovim)
 rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
