@@ -28,6 +28,7 @@ keeps the default shown in brackets, and every y/N defaults to no.
 - Creating a Secure Enclave SSH key, only when this Mac has none
 - Settings that need sudo, every run (skip with `--skip-tags macos-sudo`)
 - Restarting Rex, only when its font changes and it's running
+- Signing in to GitHub CLI, after the playbook, only when signed out
 - Deleting old files the roles moved aside, only when there are some
 
 ## Roles
@@ -86,6 +87,9 @@ Coming: neovim.
   wherever you added it.
 
 ## GitHub CLI sign-in
+
+When `gh` is signed out, `bootstrap.sh` offers to run `gh auth login`
+after the playbook; `gh` then asks for the host and protocol itself.
 
 `gh` API calls always use the token from `gh auth login`. git clone and
 push use the protocol chosen at sign-in, set per host, so hosts can
