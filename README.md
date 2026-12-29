@@ -27,7 +27,7 @@ Each role has a tag with the same name, used with `--tags` and
 - `mise`: installs mise (its own installer, for `self-update`), its
   global config and global tools (latest kubectl, oc, Python, Terraform)
 - `packages`: CLI tools with Homebrew. It also offers to install apps
-  (AeroSpace, 1Password, Rancher Desktop, JetBrains Mono Nerd Font) and
+  (AeroSpace, 1Password, JetBrains Mono Nerd Font) and
   AI coding tools (Claude Code, Codex, T3 Code), asking first for each
   group.
 - `rex`: Rex terminal config
@@ -42,5 +42,8 @@ Coming: neovim.
 
 - [Rex](https://www.superlogical.com/rex): terminal, not installable
   with Homebrew. The rex role sets its font (`rex_font`).
+- Container runtime: OrbStack (personal) or Rancher Desktop (work), with
+  `brew install --cask orbstack` or `rancher`. Each ships its own `docker`
+  CLI; `k3d` comes from the packages role.
 - SSH keys: not managed here. The SSH config uses the 1Password agent
   when it's running, otherwise your keys in `~/.ssh`.
