@@ -109,3 +109,6 @@
     name: "{{ packages_runtime }}"
     state: present
   when: packages_runtime != 'none'
+
+- name: Remind about apps that need a first run by hand
+  ansible.builtin.import_tasks: reminders.yml

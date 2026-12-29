@@ -1,0 +1,79 @@
+---
+# Apps that need a sign-in, a permission or a first launch by hand. Each
+# reminder repeats until a cheap check shows the step is done.
+- name: List installed casks after installing
+  ansible.builtin.command: brew list --cask --full-name -1
+  register: packages_casks_now
+  changed_when: false
+  check_mode: false
+
+- name: Check first-run state
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.env.HOME }}/{{ item }}"
+  loop: [.orbstack, .rd/bin]
+  register: packages_first_run_paths
+
+# Each command fails while its app still needs the step, and exits 127
+# when the tool isn't installed.
+# Shell for the op pipe and for exit 127 on missing tools.
+- name: Check sign-ins
+  ansible.builtin.shell: "{{ item.check }}"  # noqa: command-instead-of-shell
+  loop:
+    - {name: claude, check: claude auth status}
+    - {name: codex, check: codex login status}
+    - name: op
+      check: >-
+        command -v op >/dev/null || exit 127;
+        op account list --format json | grep -q '"url"'
+    - {name: gh, check: gh auth status}
+  loop_control:
+    label: "{{ item.name }}"
+  register: packages_sign_ins
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Note what still needs doing
+  ansible.builtin.set_fact:
+    packages_paths_missing: >-
+      {{ packages_first_run_paths.results
+         | rejectattr('stat.exists') | map(attribute='item') | list }}
+    packages_signed_out: >-
+      {{ packages_sign_ins.results
+         | selectattr('rc', 'ne', 0) | selectattr('rc', 'ne', 127)
+         | map(attribute='item.name') | list }}
+
+# bootstrap.sh offers gh auth login itself.
+- name: Note the first-run reminders
+  vars:
+    casks: "{{ packages_casks_now.stdout_lines }}"
+    paths: "{{ packages_paths_missing }}"
+    signed_out: "{{ packages_signed_out }}"
+  ansible.builtin.set_fact:
+    packages_first_run: >-
+      {{ (['Open OrbStack once to finish its setup.']
+          if 'orbstack' in casks and '.orbstack' in paths else [])
+         + (['Open Rancher Desktop once and pick the engine, Kubernetes'
+             ~ ' and PATH options.']
+            if 'rancher' in casks and '.rd/bin' in paths else [])
+         + (['AeroSpace needs Accessibility: System Settings > Privacy'
+             ~ ' & Security > Accessibility.']
+            if 'nikitabobko/tap/aerospace' in casks else [])
+         + (['Sign in to Claude Code: claude auth login']
+            if 'claude' in signed_out else [])
+         + (['Sign in to Codex: codex login']
+            if 'codex' in signed_out else [])
+         + (['Sign in to 1Password, then turn on Settings > Developer >'
+             ~ ' Integrate with 1Password CLI.']
+            if '1password' in casks and 'op' in signed_out else [])
+         + (['Sign in to GitHub CLI: gh auth login']
+            if 'gh' in signed_out and reminders_file is not defined
+            else []) }}
+
+- name: Queue first-run reminders
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: remind
+  vars:
+    common_remind: "{{ packages_first_run }}"
+  when: packages_first_run | length > 0

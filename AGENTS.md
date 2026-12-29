@@ -17,6 +17,11 @@ current list of prompts.
   replaces.
   Use `remind` for anything the user must do by hand: reminders are
   printed together at the end of the run, not with `debug` mid-run.
+  Anything that needs manual intervention gets a reminder: an app's
+  sign-in, permission or first launch, or a tool that can't be installed
+  for the user. Repeat it on every run while a cheap check shows the step
+  isn't done, otherwise show it on the run that caused it.
+  `roles/packages/tasks/reminders.yml` holds the ones for installed apps.
 - `.github/workflows/`: lint, auto-merge and branch cleanup.
 
 A new role gets an entry in `site.yml` and a line in the README's roles
