@@ -72,7 +72,7 @@ Coming: neovim.
 
 - [Rex](https://www.superlogical.com/rex): terminal, not installable
   with Homebrew.
-- Container runtime: OrbStack (personal) or Rancher Desktop (work), with
+- Container runtime, your pick: OrbStack or Rancher Desktop, with
   `brew install --cask orbstack` or `rancher`. Each ships its own `docker`
   CLI; `k3d` comes from the packages role.
 - Lock screen right away: System Settings > Lock Screen > Require
