@@ -5,6 +5,7 @@
 # Homebrew formulae
 packages_brew:
   - ansible
+  - btop
   - coreutils
   - eza
   - findutils
@@ -20,6 +21,7 @@ packages_brew:
   - openssh
   - starship
   - watch
+  - wget
   - yq
   - zoxide
 

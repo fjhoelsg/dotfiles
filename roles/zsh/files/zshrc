@@ -129,6 +129,7 @@ alias ln='ln -v'
 alias vi='nvim'
 alias vim='nvim'
 alias watch='watch '
+(( $+commands[btop] )) && alias top='btop'
 
 if (( $+commands[eza] )); then
   alias ls='eza --icons=auto -F --group-directories-first --color=auto'

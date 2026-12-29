@@ -79,6 +79,8 @@ macos_defaults:
      type: bool, value: true}
   - {domain: com.apple.desktopservices, key: DSDontWriteNetworkStores,
      type: bool, value: true}
+  - {domain: com.apple.finder, key: DisableAllAnimations,
+     type: bool, value: true}
 
   # Dock and Spaces
   - {domain: com.apple.dock, key: minimize-to-application,
@@ -86,9 +88,15 @@ macos_defaults:
   - {domain: com.apple.dock, key: autohide, type: bool, value: true}
   - {domain: com.apple.dock, key: autohide-delay, type: float, value: 0}
   - {domain: com.apple.dock, key: mru-spaces, type: bool, value: false}
+  - {domain: com.apple.dock, key: expose-animation-duration,
+     type: float, value: 0.1}
   # Group windows by app in Mission Control, for AeroSpace:
   # https://nikitabobko.github.io/AeroSpace/guide#a-note-on-mission-control
   - {domain: com.apple.dock, key: expose-group-apps, type: bool, value: true}
+
+  # Menu bar
+  - {domain: com.apple.controlcenter, key: BatteryShowPercentage,
+     type: bool, value: true, host: currentHost}
 
   # Screen saver never starts on its own: display sleep locks the screen
   - {domain: com.apple.screensaver, key: idleTime, type: int, value: 0,
