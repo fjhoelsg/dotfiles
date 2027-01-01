@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+
+# Updates Homebrew and the tools it doesn't manage. Keeps going when a
+# step fails, then lists the failed steps and exits 1.
+# Usage: update
+
+# Rebuild the environment from ~/.profile even when the caller exported
+# the guard but not the PATH (env -i, a tool that resets PATH), so brew
+# and mise are always found.
+unset DOTFILES_PROFILE_LOADED
+# shellcheck source=/dev/null
+. "${HOME}/.profile"
+
+set -euo pipefail
+
+# brew and others catch SIGINT and exit 130 instead of dying by it, so
+# without this Ctrl+C would only stop the current step.
+trap 'printf "\nInterrupted\n" >&2; exit 130' INT TERM
+
+# A string, not an array: an empty array under set -u errors in bash 3.2.
+failed=""
+
+# Prints a heading, runs the command and records it if it fails.
+# Usage: step "Heading" command [args...]
+step() {
+  local heading=$1 status=0
+  shift
+  printf '==> %s\n' "${heading}"
+  "$@" || status=$?
+  if [ "${status}" -eq 130 ]; then
+    printf '\nInterrupted\n' >&2
+    exit 130
+  fi
+  if [ "${status}" -ne 0 ]; then
+    failed="${failed:+${failed}, }${heading}"
+  fi
+}
+
+update_brew() {
+  command -v brew >/dev/null 2>&1 || return 0
+  step "Updating Homebrew" brew update
+  step "Upgrading Homebrew packages" brew upgrade
+}
+
+update_mise() {
+  local mise_path
+  mise_path=$(command -v mise) || return 0
+  # A Homebrew-installed mise was already upgraded by brew and refuses
+  # to update itself.
+  case "${mise_path}" in
+    "${HOMEBREW_PREFIX:-/opt/homebrew}"/*) ;;
+    *) step "Updating mise" mise self-update -y ;;
+  esac
+  step "Upgrading global mise tools" mise upgrade --global
+  step "Pruning unused mise tools" mise prune --yes
+}
+
+update_ibmcloud() {
+  command -v ibmcloud >/dev/null 2>&1 || return 0
+  # No -f: forcing the update needs root, so it asks before updating.
+  step "Updating IBM Cloud CLI" ibmcloud update
+  step "Updating IBM Cloud CLI plugins" ibmcloud plugin update --all
+}
+
+main() {
+  if [ "$#" -ne 0 ]; then
+    printf 'Usage: update\n' >&2
+    exit 2
+  fi
+  update_brew
+  update_mise
+  update_ibmcloud
+  if [ -n "${failed}" ]; then
+    printf 'Failed: %s\n' "${failed}" >&2
+    exit 1
+  fi
+}
+
+main "$@"

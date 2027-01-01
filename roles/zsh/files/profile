@@ -4,7 +4,7 @@
 # POSIX sh only: /bin/sh is often dash on Linux.
 
 # Run once per session; child shells inherit the result.
-[ -n "${DOTFILES_PROFILE_LOADED}" ] && return
+[ -n "${DOTFILES_PROFILE_LOADED:-}" ] && return
 export DOTFILES_PROFILE_LOADED=1
 
 # macOS: rebuild PATH from the system paths first, so the entries added
