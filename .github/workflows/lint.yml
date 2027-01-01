@@ -33,4 +33,4 @@ jobs:
         run: ansible-lint
 
       - name: shellcheck
-        run: shellcheck bootstrap.sh
+        run: shellcheck bootstrap.sh roles/shell/files/update

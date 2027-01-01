@@ -33,7 +33,7 @@ The playbook runs only on macOS and is interactive, so a cloud session
 checks with the linters CI runs:
 
 ```sh
-yamllint --strict . && ansible-lint && shellcheck bootstrap.sh
+yamllint --strict . && ansible-lint && shellcheck bootstrap.sh roles/shell/files/update
 ```
 
 The change is done when all three pass. The owner tests on a Mac by

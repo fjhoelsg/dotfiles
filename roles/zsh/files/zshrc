@@ -155,39 +155,6 @@ export LESS_TERMCAP_us=$'\E[01;36m'
 # Tools (each only when installed)
 #---------------------------------------------------------------------
 
-# `brew upgrade` also updates everything Homebrew doesn't manage.
-# Add new update steps here.
-if (( $+commands[brew] )); then
-  brew() {
-    command brew "$@"
-    local brew_status=$?
-    [[ "$1" == "upgrade" ]] || return "${brew_status}"
-
-    if (( $+commands[mise] )); then
-      # A Homebrew-installed mise is already updated by brew itself
-      if [[ "${commands[mise]}" != "${HOMEBREW_PREFIX:-/opt/homebrew}"/* ]]
-      then
-        print "\nUpdating mise..."
-        mise self-update -y
-      fi
-      print "\nUpgrading global mise tools..."
-      mise upgrade --global
-      print "\nPruning unused mise tools..."
-      mise prune --yes
-    fi
-
-    if (( $+commands[ibmcloud] )); then
-      # No -f: forcing the update needs root, so it asks before updating
-      print "\nUpdating IBM Cloud CLI..."
-      ibmcloud update
-      print "\nUpdating IBM Cloud CLI plugins..."
-      ibmcloud plugin update --all
-    fi
-
-    return "${brew_status}"
-  }
-fi
-
 # mise
 if (( $+commands[mise] )); then
   export MISE_ACTIVATE_AGGRESSIVE=1

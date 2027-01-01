@@ -1,6 +1,6 @@
 ---
 # Installed with mise's own script (not a package manager) so that
-# `mise self-update` works; the brew() hook in .zshrc runs it.
+# `mise self-update` works; `update` runs it.
 - name: Look for mise
   ansible.builtin.shell: command -v mise  # noqa: command-instead-of-shell
   register: mise_found

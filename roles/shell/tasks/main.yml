@@ -6,3 +6,16 @@
     content: ""
     dest: "{{ ansible_facts.env.HOME }}/.hushlogin"
     mode: "0644"
+
+# The mise installer usually creates it, but roles may run alone.
+- name: Create ~/.local/bin
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/.local/bin"
+    state: directory
+    mode: "0755"
+
+- name: Install the update command
+  ansible.builtin.copy:
+    src: update
+    dest: "{{ ansible_facts.env.HOME }}/.local/bin/update"
+    mode: "0755"

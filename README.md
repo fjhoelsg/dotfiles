@@ -63,8 +63,7 @@ Each role has a tag with the same name, used with `--tags` and
   Rex, with `pam_reattach`); its tag is `macos-sudo`.
 - `mise`: installs mise (its own installer, so it can update itself), its
   global config and global tools (latest kubectl, oc, Python, Terraform).
-  mise updates itself automatically; `brew upgrade` also upgrades the
-  global tools.
+  `update` updates mise and the global tools.
 - `packages`: CLI tools with Homebrew. It also offers to install apps
   (AeroSpace, 1Password and its CLI, JetBrains Mono Nerd Font) and
   AI coding tools (Claude Code, Codex, T3 Code), asking first for each
@@ -78,16 +77,17 @@ Each role has a tag with the same name, used with `--tags` and
   mode: Ctrl+B [, h/j/k/l to move, v to select, y to yank; Ctrl+B ] to
   paste) and font (`rex_font`). Reloads the config on every run (quitting
   Rex keeps its server running with the old config).
-- `shell`: `~/.hushlogin`
+- `shell`: `~/.hushlogin` and the `update` command, which updates
+  Homebrew, mise and its global tools, and the IBM Cloud CLI and plugins
+  when installed.
 - `ssh`: SSH config; machine-local hosts go in `~/.ssh/config.d/`. If
   this Mac has no Secure Enclave SSH key (`ssh_enclave_label`), asks
   before creating one, then writes its stub to `~/.ssh/id_ecdsa_sk`
   (public key in `id_ecdsa_sk.pub`).
 - `zsh`: zsh and login environment (`~/.profile`, `~/.zshenv`,
-  `~/.config/zsh/.zshrc`). If the IBM Cloud CLI is installed,
-  `brew upgrade` also updates it and its plugins. History lives in
-  `~/.local/state/zsh/history`; an old `~/.zsh_history` or `~/.zhistory`
-  is merged into it once, then moved aside.
+  `~/.config/zsh/.zshrc`). History lives in `~/.local/state/zsh/history`;
+  an old `~/.zsh_history` or `~/.zhistory` is merged into it once, then
+  moved aside.
 
 Coming: neovim.
 
@@ -123,5 +123,5 @@ Pull requests run yamllint (80 columns, `.yamllint`), ansible-lint and
 shellcheck. Locally:
 
 ```sh
-yamllint --strict . && ansible-lint && shellcheck bootstrap.sh
+yamllint --strict . && ansible-lint && shellcheck bootstrap.sh roles/shell/files/update
 ```
