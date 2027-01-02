@@ -23,9 +23,9 @@
     dest: "{{ config_home }}/git/config"
     mode: "0644"
 
-- name: Install global ignore and attributes
+- name: Install global ignore, attributes and delta themes
   ansible.builtin.copy:
     src: "{{ item }}"
     dest: "{{ config_home }}/git/{{ item }}"
     mode: "0644"
-  loop: [ignore, attributes]
+  loop: [ignore, attributes, catppuccin.gitconfig]
