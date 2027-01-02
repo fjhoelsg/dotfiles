@@ -51,6 +51,8 @@
       tags: [ssh]
     - role: git
       tags: [git]
+    - role: neovim
+      tags: [neovim]
     - role: mise
       tags: [mise]
     - role: rex

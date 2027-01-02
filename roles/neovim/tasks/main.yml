@@ -1,0 +1,73 @@
+---
+# Neovim refuses to start with both init.vim and init.lua, and a config
+# that isn't this one (no lua/config/pack.lua) would mix with it, so
+# either goes aside. Plugin data in ~/.local/share/nvim and state in
+# ~/.local/state/nvim stay.
+- name: Check whether ~/.config/nvim is this config
+  ansible.builtin.stat:
+    path: "{{ config_home }}/nvim/lua/config/pack.lua"
+  register: neovim_ours
+
+- name: Move an old Neovim config aside
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: move_aside
+  vars:
+    common_move_aside_files: >-
+      {{ [config_home ~ '/nvim/init.vim'] if neovim_ours.stat.exists
+         else [config_home ~ '/nvim'] }}
+
+# Copying never deletes, so the config has no auto-sourced folders
+# (plugin/, after/, lsp/): a file dropped from the repo would keep
+# running from ~. vim.pack's lockfile (nvim-pack-lock.json) isn't in
+# files/, so the copy leaves it alone.
+- name: Install Neovim config
+  ansible.builtin.copy:
+    src: nvim/
+    dest: "{{ config_home }}/nvim/"
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Look for nvim
+  ansible.builtin.shell: command -v nvim  # noqa: command-instead-of-shell
+  register: neovim_found
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Remind to install Neovim
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: remind
+  vars:
+    common_remind: "Neovim: not installed, run --tags packages,neovim"
+  when: neovim_found.rc != 0
+
+# Starting Neovim installs missing plugins (vim.pack.add, no prompt when
+# headless) and parsers; the config waits for both before quitting.
+# :packdel ++all removes plugins no longer listed, and fails with E5809
+# when there are none.
+- name: Install Neovim plugins and parsers
+  ansible.builtin.command:
+    argv:
+      - "{{ neovim_found.stdout }}"
+      - --headless
+      - "+try | packdel ++all | catch /E5809/ | endtry"
+      - +qa
+  register: neovim_sync
+  changed_when: >-
+    neovim_sync.stderr is search(
+    'Installing plugins|Removed plugin|Language installed')
+  failed_when: false
+  when: neovim_found.rc == 0
+
+# Errors in the config or a failed install don't change nvim's exit
+# code, only what it prints.
+- name: Check Neovim reported no errors
+  ansible.builtin.fail:
+    msg: "Neovim reported errors:\n{{ neovim_sync.stderr }}"
+  when:
+    - neovim_sync is not skipped
+    - >-
+      neovim_sync.rc != 0
+      or neovim_sync.stderr is search('(^|\n)(Error|E[0-9]+:)| error: ')

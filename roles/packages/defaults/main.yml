@@ -8,6 +8,7 @@ packages_brew:
   - btop
   - coreutils
   - eza
+  - fd
   - findutils
   - fzf
   - gh
@@ -21,7 +22,10 @@ packages_brew:
   - moreutils
   - neovim
   - openssh
+  - ripgrep
   - starship
+  - stylua
+  - tree-sitter-cli
   - watch
   - wget
   - yq
