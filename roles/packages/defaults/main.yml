@@ -12,6 +12,7 @@ packages_brew:
   - fzf
   - gh
   - git
+  - git-delta
   - git-lfs
   - gnu-sed
   - gnu-tar

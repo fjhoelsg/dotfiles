@@ -54,6 +54,9 @@ Each role has a tag with the same name, used with `--tags` and
   aside (`*.bak-<timestamp>` in `~` and `~/.config`) and asks whether to
   delete them
 - `git`: git config, global ignore and attributes in `~/.config/git`.
+  delta is the pager (Catppuccin Mocha on a dark background, Latte on a
+  light one), and Neovim the diff and merge tool (`git difftool -d`,
+  `git mergetool`).
   Name and email default to the current global config, else the macOS
   account's full name and the GitHub noreply address of this repo's
   owner.

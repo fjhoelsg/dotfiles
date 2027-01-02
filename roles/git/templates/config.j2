@@ -24,13 +24,34 @@
     verbose = true
 [core]
     autocrlf = input
+    # Page diffs, logs and blame through delta
+    pager = delta
     trustctime = false
     untrackedCache = true
     whitespace = space-before-tab,-indent-with-non-tab,trailing-space
+[delta]
+    # n/N jump between files in the pager
+    navigate = true
+    # Line numbers in a gutter next to each diff line
+    line-numbers = true
+# delta picks one of these from the terminal's light/dark background; the
+# features come from catppuccin.gitconfig (included below)
+[delta "dark"]
+    features = catppuccin-mocha
+[delta "light"]
+    features = catppuccin-latte
 [diff]
     algorithm = histogram
     colorMoved = zebra
     renames = copies
+    # `git difftool` (and `-d` for a whole tree) opens Neovim
+    tool = nvim_difftool
+[difftool]
+    prompt = false
+[difftool "nvim_difftool"]
+    # nvim.difftool turns `nvim -d <dir> <dir>` into a file list with
+    # per-file diffs
+    cmd = nvim -c \"packadd nvim.difftool\" -d \"$LOCAL\" \"$REMOTE\"
 [fetch]
     prune = true
     pruneTags = true
@@ -41,11 +62,24 @@
     required = true
 [help]
     autocorrect = prompt
+[include]
+    # delta's catppuccin-* features
+    path = {{ config_home }}/git/catppuccin.gitconfig
 [init]
     defaultBranch = main
+[interactive]
+    # Colors `git add -p` hunks with delta (--color-only keeps the lines
+    # git expects)
+    diffFilter = delta --color-only
 [merge]
     conflictStyle = zdiff3
     log = true
+    # `git mergetool` opens Neovim's diff mode (git's built-in nvimdiff)
+    tool = nvimdiff
+[mergetool]
+    prompt = false
+    # No *.orig files left behind after a merge
+    keepBackup = false
 [pager]
     branch = false
 [pull]

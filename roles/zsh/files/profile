@@ -58,6 +58,8 @@ export VISUAL=nvim
 export PAGER=less
 export LESS='-F -R -c'
 export LESSHISTFILE=-
+# gh ignores git's core.pager: send `gh pr diff` through delta too
+export GH_PAGER=delta
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
 
 # 1Password SSH agent, for tools that read SSH_AUTH_SOCK directly
