@@ -65,12 +65,16 @@ Each role has a tag with the same name, used with `--tags` and
   firewall, sets display sleep and enables Touch ID for sudo (also inside
   Rex, with `pam_reattach`); its tag is `macos-sudo`.
 - `mise`: installs mise (its own installer, so it can update itself), its
-  global config and global tools (latest kubectl, oc, Python, Terraform).
-  `update` updates mise and the global tools.
+  global config and global tools (latest Go, kubectl, oc, Python, Rust,
+  Terraform). `update` updates mise and the global tools.
 - `neovim`: Neovim config in `~/.config/nvim` (an old one is moved
   aside) with its plugins (vim.pack) and treesitter parsers, all
-  installed during the apply. `update` updates plugins and parsers; the
-  plugin lockfile (`nvim-pack-lock.json`) stays on the machine.
+  installed during the apply. Language servers, completion (blink.cmp),
+  formatting (conform.nvim, on save only for Go, Rust, Terraform and
+  projects with a StyLua, prettier or ruff config) and linters
+  (nvim-lint); the servers and tools come from the packages role.
+  `update` updates plugins and parsers; the plugin lockfile
+  (`nvim-pack-lock.json`) stays on the machine.
 - `packages`: CLI tools with Homebrew. It also offers to install apps
   (AeroSpace, 1Password and its CLI, JetBrains Mono Nerd Font) and
   AI coding tools (Claude Code, Codex, T3 Code), asking first for each

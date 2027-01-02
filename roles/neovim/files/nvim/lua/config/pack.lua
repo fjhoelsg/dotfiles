@@ -16,6 +16,32 @@ end
 -- Build steps after a plugin changes
 ----------------------------------------------------------------------
 
+-- Download blink.cmp's prebuilt Rust fuzzy matcher for the checked-out
+-- release (a no-op when it's there). Headless, wait up to 2 minutes;
+-- in a normal session blink.cmp's setup fetches it in the background.
+local function blink_matcher()
+  local done = false
+  local function fail(msg)
+    vim.api.nvim_echo(
+      { { "Error: blink.cmp fuzzy matcher: " .. msg } },
+      true,
+      { err = true }
+    )
+  end
+  require("blink.cmp.fuzzy.download").ensure_downloaded(function(err)
+    if err then
+      fail(tostring(err))
+    end
+    done = true
+  end)
+  local function finished()
+    return done
+  end
+  if headless() and not vim.wait(120000, finished) then
+    fail("download timed out")
+  end
+end
+
 -- Registered before vim.pack.add, so they also run on first install
 vim.api.nvim_create_autocmd("PackChanged", {
   group = vim.api.nvim_create_augroup("config.pack", { clear = true }),
@@ -30,6 +56,13 @@ vim.api.nvim_create_autocmd("PackChanged", {
       if headless() then
         task:wait(300000)
       end
+    end
+    -- Each blink.cmp release has its own prebuilt fuzzy matcher
+    if name == "blink.cmp" and kind == "update" then
+      if not ev.data.active then
+        vim.cmd.packadd("blink.cmp")
+      end
+      blink_matcher()
     end
   end,
 })
@@ -63,4 +96,21 @@ vim.pack.add({
   { src = gh("nvim-mini/mini.surround"), version = "stable" },
   -- Jump anywhere on screen with labels
   gh("folke/flash.nvim"),
+  -- Server configs for vim.lsp (data only, see plugins/lsp.lua)
+  gh("neovim/nvim-lspconfig"),
+  -- Neovim API and plugin types for lua_ls in Lua files
+  gh("folke/lazydev.nvim"),
+  -- JSON and YAML schemas for jsonls and yamlls
+  gh("b0o/SchemaStore.nvim"),
+  -- Completion (1.x: `main` is v2, with breaking changes)
+  { src = gh("saghen/blink.cmp"), version = vim.version.range("1") },
+  -- Formatting, with format on save
+  gh("stevearc/conform.nvim"),
+  -- Linters that aren't language servers
+  gh("mfussenegger/nvim-lint"),
 })
+
+-- First install, or a run after the matcher went missing
+if headless() then
+  blink_matcher()
+end
