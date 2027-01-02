@@ -1,12 +1,19 @@
 ---
-# Package lists. Versioned dev tools (kubectl, oc, terraform, python)
-# come from mise instead (roles/mise).
+# Package lists. Versioned dev tools (go, kubectl, oc, python, rust,
+# terraform) come from mise instead (roles/mise).
 
-# Homebrew formulae
+# Homebrew formulae, including the language servers, formatters and
+# linters the Neovim config uses
 packages_brew:
+  - actionlint
+  - actions-languageserver
   - ansible
+  - ansible-language-server
+  - ansible-lint
+  - bash-language-server
   - btop
   - coreutils
+  - dockerfile-language-server
   - eza
   - fd
   - findutils
@@ -17,17 +24,32 @@ packages_brew:
   - git-lfs
   - gnu-sed
   - gnu-tar
+  - gopls
   - grep
   - k3d
+  - lua-language-server
+  - marksman
   - moreutils
   - neovim
   - openssh
+  - prettier
   - ripgrep
+  - ruff
+  - rust-analyzer
+  - shellcheck
+  - shfmt
   - starship
   - stylua
+  - taplo
+  - terraform-ls
   - tree-sitter-cli
+  - ty
+  - typescript
+  - vscode-langservers-extracted
   - watch
   - wget
+  - yaml-language-server
+  - yamllint
   - yq
   - zoxide
 

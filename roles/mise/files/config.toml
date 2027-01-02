@@ -8,8 +8,11 @@ self_update.auto = true
 [tools]
 # Projects pin their own versions (mise.toml, .python-version,
 # .terraform-version); these are the fallback everywhere else, kept
-# current by the `update` command.
+# current by the `update` command. Go and Rust also serve gopls and
+# rust-analyzer; rust-src lets rust-analyzer read the standard library.
+go = "latest"
 kubectl = "latest"
 oc = "latest"
 python = "latest"
+rust = { version = "latest", components = ["rust-src"] }
 terraform = "latest"
