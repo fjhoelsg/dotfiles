@@ -22,6 +22,12 @@ current list of prompts.
   for the user. Repeat it on every run while a cheap check shows the step
   isn't done, otherwise show it on the run that caused it.
   `roles/packages/tasks/reminders.yml` holds the ones for installed apps.
+- `roles/neovim/files/nvim/`: the Neovim config, copied whole to
+  `~/.config/nvim`. Everything loads through `require` from `init.lua`;
+  no auto-sourced folders (`plugin/`, `after/`, `lsp/`, `ftplugin/`),
+  since copying never deletes a file dropped from the repo. Plugins are
+  listed once in `lua/config/pack.lua` (vim.pack); its lockfile stays
+  local. Lua is formatted with StyLua (`.stylua.toml` there).
 - `.github/workflows/`: lint, auto-merge and branch cleanup.
 
 A new role gets an entry in `site.yml` and a line in the README's roles
@@ -33,11 +39,16 @@ The playbook runs only on macOS and is interactive, so a cloud session
 checks with the linters CI runs:
 
 ```sh
-yamllint --strict . && ansible-lint && shellcheck bootstrap.sh roles/shell/files/update
+yamllint --strict . && ansible-lint \
+  && shellcheck bootstrap.sh roles/shell/files/update \
+  && stylua --check roles/neovim/files
 ```
 
-The change is done when all three pass. The owner tests on a Mac by
-pulling the branch.
+The change is done when all four pass. A cloud session may lack some of
+them: `pip install ansible ansible-lint yamllint shellcheck-py`, and
+StyLua from its GitHub release. Neovim config changes can also be
+checked with `nvim --headless` (a release build from GitHub) and
+scratch `XDG_*` dirs. The owner tests on a Mac by pulling the branch.
 
 ## How the playbook behaves
 

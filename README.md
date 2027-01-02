@@ -67,6 +67,10 @@ Each role has a tag with the same name, used with `--tags` and
 - `mise`: installs mise (its own installer, so it can update itself), its
   global config and global tools (latest kubectl, oc, Python, Terraform).
   `update` updates mise and the global tools.
+- `neovim`: Neovim config in `~/.config/nvim` (an old one is moved
+  aside) with its plugins (vim.pack) and treesitter parsers, all
+  installed during the apply. `update` updates plugins and parsers; the
+  plugin lockfile (`nvim-pack-lock.json`) stays on the machine.
 - `packages`: CLI tools with Homebrew. It also offers to install apps
   (AeroSpace, 1Password and its CLI, JetBrains Mono Nerd Font) and
   AI coding tools (Claude Code, Codex, T3 Code), asking first for each
@@ -81,8 +85,8 @@ Each role has a tag with the same name, used with `--tags` and
   paste) and font (`rex_font`). Reloads the config on every run (quitting
   Rex keeps its server running with the old config).
 - `shell`: `~/.hushlogin` and the `update` command, which updates
-  Homebrew, mise and its global tools, and the IBM Cloud CLI and plugins
-  when installed.
+  Homebrew, Neovim plugins and parsers, mise and its global tools, and
+  the IBM Cloud CLI and plugins when installed.
 - `ssh`: SSH config; machine-local hosts go in `~/.ssh/config.d/`. If
   this Mac has no Secure Enclave SSH key (`ssh_enclave_label`), asks
   before creating one, then writes its stub to `~/.ssh/id_ecdsa_sk`
@@ -92,7 +96,6 @@ Each role has a tag with the same name, used with `--tags` and
   an old `~/.zsh_history` or `~/.zhistory` is merged into it once, then
   moved aside.
 
-Coming: neovim.
 
 ## Manual steps
 
@@ -122,9 +125,11 @@ already there.
 
 ## Lint
 
-Pull requests run yamllint (80 columns, `.yamllint`), ansible-lint and
-shellcheck. Locally:
+Pull requests run yamllint (80 columns, `.yamllint`), ansible-lint,
+shellcheck and StyLua (the Neovim config). Locally:
 
 ```sh
-yamllint --strict . && ansible-lint && shellcheck bootstrap.sh roles/shell/files/update
+yamllint --strict . && ansible-lint \
+  && shellcheck bootstrap.sh roles/shell/files/update \
+  && stylua --check roles/neovim/files
 ```
