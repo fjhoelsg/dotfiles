@@ -55,6 +55,15 @@ update_mise() {
   step "Pruning unused mise tools" mise prune --yes
 }
 
+update_nvim() {
+  command -v nvim >/dev/null 2>&1 || return 0
+  # The config's PackChanged hooks (parser updates) finish before nvim
+  # quits. Errors don't change nvim's exit code, so check v:errmsg.
+  step "Updating Neovim plugins" nvim --headless \
+    "+lua vim.pack.update(nil, { force = true })" \
+    "+if empty(v:errmsg) | qall | else | cquit | endif"
+}
+
 update_ibmcloud() {
   command -v ibmcloud >/dev/null 2>&1 || return 0
   # No -f: forcing the update needs root, so it asks before updating.
@@ -68,6 +77,7 @@ main() {
     exit 2
   fi
   update_brew
+  update_nvim
   update_mise
   update_ibmcloud
   if [ -n "${failed}" ]; then
