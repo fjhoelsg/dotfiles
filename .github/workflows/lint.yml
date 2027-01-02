@@ -34,3 +34,11 @@ jobs:
 
       - name: shellcheck
         run: shellcheck bootstrap.sh roles/shell/files/update
+
+      # Lua style from roles/neovim/files/nvim/.stylua.toml
+      - name: stylua
+        uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: "^2"
+          args: --check roles/neovim/files
