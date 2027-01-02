@@ -8,7 +8,7 @@ self_update.auto = true
 [tools]
 # Projects pin their own versions (mise.toml, .python-version,
 # .terraform-version); these are the fallback everywhere else, kept
-# current by `brew upgrade` (.zshrc).
+# current by the `update` command.
 kubectl = "latest"
 oc = "latest"
 python = "latest"
